@@ -269,8 +269,9 @@ html:not(.dark) .site-footer{background:#0f172a;}
 .footer-logo .accent{color:#60a5fa;}
 .footer-tagline{font-size:.85rem;color:rgba(255,255,255,.35);}
 .footer-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:.78rem;color:rgba(255,255,255,.25);}
-.admin-btn{background:none;border:none;color:rgba(255,255,255,.2);font-size:.75rem;cursor:pointer;font-family:var(--f-body);transition:color .2s;}
-.admin-btn:hover{color:#60a5fa;}
+.admin-btn{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--r-full);background:none;border:1px solid rgba(255,255,255,.10);color:rgba(255,255,255,.42);font-size:.72rem;font-weight:500;letter-spacing:.3px;cursor:pointer;font-family:var(--f-body);transition:all .2s var(--ease);}
+.admin-btn i{font-size:.62rem;}
+.admin-btn:hover,.admin-btn:focus-visible{color:#93c5fd;border-color:rgba(96,165,250,.45);background:rgba(59,130,246,.10);outline:none;}
 
 /* ============================================================
    TOAST & BACK-TO-TOP
@@ -304,70 +305,212 @@ html:not(.dark) .site-footer{background:#0f172a;}
 /* ============================================================
    ADMIN DASHBOARD
    ============================================================ */
-.admin-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:3000;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .25s var(--ease);}
+/* Shell */
+.admin-backdrop{position:fixed;inset:0;background:rgba(2,6,23,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:3000;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .25s var(--ease);}
 .admin-backdrop.open{opacity:1;pointer-events:all;}
-.admin-panel{background:var(--bg);border:1px solid var(--border-2);border-radius:var(--r-lg);width:100%;max-width:940px;max-height:92vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 50px 120px rgba(0,0,0,.6);transform:scale(.96) translateY(10px);transition:transform .3s var(--ease-spring);}
+.admin-panel{background:var(--bg-alt);border:1px solid var(--border-2);border-radius:var(--r-lg);width:100%;max-width:980px;height:min(820px,92vh);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 40px 120px rgba(0,0,0,.45);transform:scale(.97) translateY(10px);transition:transform .3s var(--ease-spring);}
 .admin-backdrop.open .admin-panel{transform:none;}
-.admin-head{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0;}
-.admin-head h2{font-size:1.1rem;margin:0;display:flex;align-items:center;gap:8px;}
-.admin-tabs-bar{display:flex;gap:4px;padding:12px 24px;border-bottom:1px solid var(--border);background:var(--bg);flex-shrink:0;overflow-x:auto;scrollbar-width:none;}
+
+/* Header */
+.admin-head{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 24px;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0;}
+.admin-brand{display:flex;align-items:center;gap:12px;min-width:0;}
+.admin-brand-icon{width:38px;height:38px;border-radius:10px;flex-shrink:0;background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;display:flex;align-items:center;justify-content:center;font-size:.9rem;box-shadow:var(--shadow-blue);}
+.admin-head h2{font-size:1rem;margin:0;line-height:1.25;}
+.admin-sub{font-size:.75rem;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px;}
+.admin-sub .live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0;}
+.admin-head-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.admin-logout{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:var(--r-sm);border:1px solid var(--border-2);background:var(--surface);color:var(--text-2);font-size:.8rem;font-weight:600;transition:all .2s var(--ease);}
+.admin-logout:hover{color:var(--red);border-color:rgba(239,68,68,.35);background:rgba(239,68,68,.06);}
+
+/* Alert banner */
+.admin-alert{display:none;padding:12px 24px;background:rgba(239,68,68,.08);border-bottom:1px solid rgba(239,68,68,.25);color:var(--red);font-size:.8rem;line-height:1.55;}
+
+/* Tabs */
+.admin-tabs-bar{display:flex;gap:4px;padding:10px 20px;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0;overflow-x:auto;scrollbar-width:none;}
 .admin-tabs-bar::-webkit-scrollbar{display:none;}
-.tab-btn{padding:7px 16px;border-radius:var(--r-sm);border:1px solid transparent;background:none;color:var(--text-2);font-family:var(--f-head);font-weight:600;font-size:.80rem;white-space:nowrap;transition:all .2s var(--ease);}
-.tab-btn:hover{color:var(--blue);background:var(--blue-dim);}
-.tab-btn.active{background:var(--blue);color:#fff;border-color:var(--blue);}
-.admin-body{flex:1;overflow-y:auto;padding:24px;}
-.admin-tab-pane{display:none;} .admin-tab-pane.active{display:block;}
-.admin-login-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;text-align:center;}
-.admin-login-wrap h3{font-size:1.25rem;margin-bottom:.4rem;}
-.admin-login-wrap p{color:var(--text-2);font-size:.875rem;margin-bottom:1.8rem;}
-.admin-login-form{width:100%;max-width:300px;}
-.login-error{color:var(--red);font-size:.82rem;margin-bottom:10px;}
-.a-inp{width:100%;padding:9px 13px;border:1.5px solid var(--border-2);border-radius:var(--r-sm);font-size:.88rem;background:var(--surface);color:var(--text);font-family:var(--f-body);transition:border .2s var(--ease);margin-bottom:10px;}
-.a-inp:focus{border-color:var(--blue);outline:none;}
-.a-inp:last-child{margin-bottom:0;}
+.tab-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:var(--r-sm);border:none;background:none;color:var(--text-2);font-family:var(--f-body);font-weight:500;font-size:.84rem;white-space:nowrap;transition:all .2s var(--ease);}
+.tab-btn i{width:16px;text-align:center;font-size:.85rem;opacity:.75;}
+.tab-btn:hover{color:var(--text);background:var(--surface-2);}
+.tab-btn.active{color:var(--blue);background:var(--blue-dim);font-weight:600;}
+.tab-btn.active i{opacity:1;}
+.tab-btn:focus-visible,.icon-action:focus-visible,.admin-logout:focus-visible{outline:2px solid var(--blue);outline-offset:2px;}
+
+/* Body & panes */
+.admin-body{flex:1;overflow-y:auto;padding:28px;}
+.admin-tab-pane{display:none;} .admin-tab-pane.active{display:block;animation:pane-in .25s var(--ease);}
+@keyframes pane-in{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+.pane-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px;}
+.pane-head h3{font-size:1.2rem;margin-bottom:4px;}
+.pane-head p{font-size:.84rem;color:var(--text-2);margin:0;max-width:560px;}
+
+/* Cards */
+.a-form-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:22px;margin-bottom:20px;box-shadow:var(--shadow-sm);}
+.a-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;}
+.a-form-box h4{font-size:.95rem;margin:0;display:flex;align-items:center;gap:10px;}
+.h-icon{width:30px;height:30px;border-radius:8px;flex-shrink:0;background:var(--blue-dim);color:var(--blue);display:inline-flex;align-items:center;justify-content:center;font-size:.78rem;}
+
+/* Form controls */
+.a-group{margin-bottom:16px;}
+.a-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;}
+.a-label{display:block;font-size:.8rem;font-weight:600;color:var(--text);margin-bottom:6px;}
+.a-label .req{color:var(--red);margin-left:2px;}
+.a-label .opt{color:var(--text-3);font-weight:400;}
+.a-hint{font-size:.74rem;color:var(--text-3);margin:6px 0 0;}
+.a-inp{width:100%;padding:10px 13px;border:1px solid var(--border-2);border-radius:var(--r-sm);font-size:.9rem;background:var(--bg);color:var(--text);font-family:var(--f-body);transition:border-color .15s var(--ease),box-shadow .15s var(--ease);}
+.a-inp::placeholder{color:var(--text-3);}
+.a-inp:hover{border-color:rgba(59,130,246,.35);}
+.a-inp:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px var(--blue-dim);}
 select.a-inp{cursor:pointer;}
-input[type="color"].a-inp{height:38px;padding:3px;cursor:pointer;}
-textarea.a-inp{min-height:80px;resize:vertical;}
-.a-label{display:block;font-size:.78rem;font-weight:600;color:var(--text-2);margin-bottom:5px;}
-.a-group{margin-bottom:14px;}
-.a-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-.a-form-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:18px;margin-bottom:20px;}
-.a-form-box h4{font-size:.9rem;margin-bottom:14px;}
-.a-card{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:14px;margin-bottom:10px;}
-.a-thumb{width:54px;height:54px;border-radius:var(--r-sm);flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:1.4rem;background:var(--surface-2);}
+textarea.a-inp{min-height:96px;resize:vertical;line-height:1.6;}
+.input-icon{position:relative;}
+.input-icon > i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--text-3);font-size:.8rem;pointer-events:none;}
+.input-icon .a-inp{padding-left:36px;}
+
+/* Colour picker: swatch + hex field in one control */
+.color-field{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 5px;border:1px solid var(--border-2);border-radius:var(--r-sm);background:var(--bg);transition:border-color .15s,box-shadow .15s;}
+.color-field:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-dim);}
+.color-field input[type="color"]{width:32px;height:32px;border:none;padding:0;background:none;cursor:pointer;flex-shrink:0;}
+.color-field input[type="color"]::-webkit-color-swatch-wrapper{padding:0;}
+.color-field input[type="color"]::-webkit-color-swatch{border:1px solid var(--border-2);border-radius:6px;}
+.color-field input[type="color"]::-moz-color-swatch{border:1px solid var(--border-2);border-radius:6px;}
+.color-field .a-inp{border:none;box-shadow:none;padding:6px 4px;background:transparent;font-family:var(--f-mono);font-size:.85rem;text-transform:uppercase;}
+
+/* Compact upload field (project image) */
+.upload-field{display:flex;align-items:center;gap:16px;padding:12px;border:1.5px dashed var(--border-2);border-radius:var(--r-md);background:var(--bg);cursor:pointer;transition:all .2s var(--ease);}
+.upload-field:hover,.upload-field.dragover{border-color:var(--blue);background:var(--blue-dim);}
+.upload-field input[type="file"]{display:none;}
+.upload-thumb{position:relative;width:76px;height:56px;border-radius:8px;background:var(--surface-2);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:1.15rem;overflow:hidden;flex-shrink:0;}
+.upload-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.upload-copy{min-width:0;}
+.upload-copy strong{display:block;font-size:.86rem;color:var(--text);font-weight:600;}
+.upload-copy span{font-size:.76rem;color:var(--text-3);}
+.upload-field .btn{margin-left:auto;}
+
+/* Large drop zone (CV) */
+.upload-zone{border:1.5px dashed var(--border-2);border-radius:var(--r-md);padding:34px 22px;text-align:center;cursor:pointer;background:var(--surface);transition:all .2s var(--ease);}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--blue);background:var(--blue-dim);}
+.upload-zone input[type="file"]{display:none;}
+.upload-zone-icon{width:52px;height:52px;border-radius:14px;margin:0 auto 12px;background:var(--blue-dim);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:1.3rem;}
+.upload-zone strong{display:block;font-size:.92rem;color:var(--text);margin-bottom:2px;}
+.upload-zone span{font-size:.78rem;color:var(--text-3);}
+
+/* Form footer */
+.form-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;padding-top:18px;margin-top:4px;border-top:1px solid var(--border);}
+
+/* Lists */
+.list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 12px;}
+.list-head h4{font-size:.92rem;margin:0;display:flex;align-items:center;gap:8px;}
+.count-pill{font-family:var(--f-mono);font-size:.7rem;font-weight:500;color:var(--text-2);background:var(--surface-2);border:1px solid var(--border);padding:1px 8px;border-radius:var(--r-full);}
+.a-card{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:12px;margin-bottom:10px;transition:border-color .2s var(--ease),box-shadow .2s var(--ease);}
+.a-card:hover{border-color:rgba(59,130,246,.3);box-shadow:var(--shadow-sm);}
+.a-card.editing{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-dim);}
+.a-thumb{width:72px;height:52px;border-radius:8px;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:1.3rem;background:var(--surface-2);}
 .a-thumb img{width:100%;height:100%;object-fit:cover;}
 .a-card-info{flex:1;min-width:0;}
-.a-card-info h4{font-size:.9rem;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);}
-.a-card-info small{font-size:.75rem;color:var(--text-3);}
-.a-card-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
-.skill-admin-row{display:flex;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 12px;margin-bottom:8px;}
-.skill-admin-row .a-inp{margin-bottom:0;}
-.skill-name-inp{flex:1;} .skill-pct-inp{width:70px;}
-.skill-del-btn{background:none;border:none;color:var(--red);font-size:.95rem;padding:4px;flex-shrink:0;opacity:.65;transition:opacity .2s;}
-.skill-del-btn:hover{opacity:1;}
-.upload-zone{border:2px dashed var(--border-2);border-radius:var(--r-md);padding:22px;text-align:center;cursor:pointer;transition:all .25s var(--ease);}
-.upload-zone:hover{border-color:var(--blue);background:var(--blue-dim);}
-.upload-zone input[type="file"]{display:none;}
-.upload-zone i{font-size:1.6rem;color:var(--blue);margin-bottom:6px;display:block;}
-.upload-zone p{font-size:.80rem;color:var(--text-3);margin:0;}
-.photo-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px;}
-.photo-slot{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:16px;text-align:center;}
-.photo-slot-label{font-size:.78rem;font-weight:700;color:var(--text-2);margin-bottom:10px;}
-.photo-slot-prev{width:64px;height:64px;border-radius:50%;background:var(--surface-2);border:2px solid var(--border-2);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;overflow:hidden;}
-.photo-slot-prev.rect{border-radius:var(--r-sm);width:64px;height:78px;}
+.a-card-info h4{font-size:.92rem;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);}
+.a-card-info small{font-size:.76rem;color:var(--text-3);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.a-card-info small .dot-sep{width:3px;height:3px;border-radius:50%;background:var(--text-3);}
+.a-card-actions{display:flex;gap:6px;flex-shrink:0;}
+.icon-action{width:34px;height:34px;border-radius:var(--r-sm);border:1px solid var(--border-2);background:var(--surface);color:var(--text-2);display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;transition:all .2s var(--ease);}
+.icon-action:hover{color:var(--blue);border-color:var(--blue);background:var(--blue-dim);}
+.icon-action.danger:hover{color:var(--red);border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.08);}
+.a-empty{text-align:center;padding:28px 16px;color:var(--text-3);border:1.5px dashed var(--border-2);border-radius:var(--r-md);font-size:.85rem;}
+.a-empty i{display:block;font-size:1.5rem;margin-bottom:8px;opacity:.6;}
+
+/* Skills editor */
+.skills-cols{display:grid;grid-template-columns:1fr 170px 72px 34px;gap:12px;padding:0 12px 8px;font-size:.72rem;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.6px;}
+.skill-admin-row{display:grid;grid-template-columns:1fr 170px 72px 34px;gap:12px;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 12px;margin-bottom:8px;}
+.skill-range{width:100%;accent-color:var(--blue);cursor:pointer;}
+.skill-pct-inp{text-align:center;padding:8px 6px;}
+
+/* Photo slots */
+.photo-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.photo-slot{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:22px 16px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;box-shadow:var(--shadow-sm);}
+.photo-slot-prev{width:88px;height:88px;border-radius:50%;background:var(--surface-2);border:2px solid var(--border-2);margin-bottom:14px;display:flex;align-items:center;justify-content:center;font-family:var(--f-head);font-weight:700;font-size:1.3rem;color:var(--text-3);overflow:hidden;}
+.photo-slot-prev.rect{border-radius:12px;width:88px;height:110px;}
+.photo-slot-prev:not(.rect){margin:11px 0 25px;}   /* same footprint as the portrait slots, so labels line up */
 .photo-slot-prev img{width:100%;height:100%;object-fit:cover;}
-.photo-slot-actions{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;}
+.photo-slot-label{font-size:.9rem;font-weight:600;color:var(--text);}
+.photo-slot-hint{font-size:.74rem;color:var(--text-3);margin:2px 0 14px;}
+.photo-slot-actions{display:flex;justify-content:center;gap:8px;margin-top:auto;}
+
+/* CV file card */
+.file-card{display:flex;align-items:center;gap:14px;padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);margin-top:16px;box-shadow:var(--shadow-sm);}
+.file-icon{width:44px;height:44px;border-radius:10px;flex-shrink:0;background:rgba(239,68,68,.1);color:var(--red);display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+.file-meta{flex:1;min-width:0;}
+.file-meta strong{display:block;font-size:.88rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.file-meta span{font-size:.75rem;color:var(--green);}
+
+/* Site health */
+.hc-list{display:grid;gap:10px;}
+.hc-row{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg);}
+.hc-icon{width:38px;height:38px;border-radius:10px;flex-shrink:0;background:var(--surface-2);color:var(--text-3);display:flex;align-items:center;justify-content:center;font-size:.9rem;transition:all .2s;}
+.hc-text{flex:1;min-width:0;}
+.hc-title{font-size:.86rem;font-weight:600;color:var(--text);}
+.hc-detail{font-size:.78rem;color:var(--text-2);line-height:1.45;}
+.hc-pill{flex-shrink:0;font-size:.7rem;font-weight:600;padding:4px 10px;border-radius:var(--r-full);background:var(--surface-2);color:var(--text-3);white-space:nowrap;}
+.hc-row[data-state="ok"]   .hc-icon,.hc-row[data-state="ok"]   .hc-pill{background:rgba(34,197,94,.12);color:var(--green);}
+.hc-row[data-state="warn"] .hc-icon,.hc-row[data-state="warn"] .hc-pill{background:rgba(245,158,11,.14);color:var(--amber);}
+.hc-row[data-state="bad"]  .hc-icon,.hc-row[data-state="bad"]  .hc-pill{background:rgba(239,68,68,.12);color:var(--red);}
+.hc-note{display:flex;gap:12px;margin-top:16px;padding:14px;border-radius:var(--r-sm);background:var(--blue-dim);font-size:.78rem;color:var(--text-2);line-height:1.6;}
+.hc-note i{color:var(--blue);margin-top:3px;}
+.hc-note p{margin:0;font-size:inherit;}
+
+/* Collapsible card */
+details.a-form-box > summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;font-size:.95rem;font-family:var(--f-head);color:var(--text);}
+details.a-form-box > summary::-webkit-details-marker{display:none;}
+details.a-form-box .chev{margin-left:auto;color:var(--text-3);font-size:.8rem;transition:transform .2s var(--ease);}
+details.a-form-box[open] .chev{transform:rotate(180deg);}
+details.a-form-box[open] > summary{margin-bottom:6px;}
+
+/* Login */
+.admin-login-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:440px;text-align:center;padding:12px;}
+.login-icon{width:56px;height:56px;border-radius:16px;margin-bottom:18px;background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;font-size:1.25rem;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-blue);}
+.admin-login-wrap h3{font-size:1.3rem;margin-bottom:.35rem;}
+.admin-login-wrap > p{color:var(--text-2);font-size:.86rem;margin-bottom:1.6rem;max-width:340px;}
+.admin-login-form{width:100%;max-width:340px;text-align:left;}
+.admin-login-form .a-group{margin-bottom:14px;}
+.login-error{color:var(--red);font-size:.8rem;margin-bottom:14px;padding:10px 12px;border-radius:var(--r-sm);background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);text-align:left;width:100%;max-width:340px;}
+.login-foot{margin-top:18px;font-size:.74rem;color:var(--text-3);display:flex;align-items:center;gap:6px;}
+
+/* Setup steps */
 .setup-step{display:flex;gap:14px;margin-bottom:20px;}
-.step-num{width:30px;height:30px;border-radius:50%;flex-shrink:0;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--f-head);font-weight:700;font-size:.82rem;}
+.step-num{width:28px;height:28px;border-radius:50%;flex-shrink:0;background:var(--blue-dim);color:var(--blue);border:1px solid rgba(59,130,246,.3);display:flex;align-items:center;justify-content:center;font-family:var(--f-head);font-weight:700;font-size:.8rem;}
+.step-body{flex:1;min-width:0;}
 .step-body h4{font-size:.88rem;margin-bottom:4px;}
-.step-body p{font-size:.80rem;color:var(--text-2);margin:0;}
-.code-block{background:#02020e;color:#a8e6cf;font-family:var(--f-mono);font-size:.70rem;padding:14px 16px;border-radius:var(--r-sm);overflow-x:auto;white-space:pre;margin-top:8px;line-height:1.7;position:relative;}
-.copy-code-btn{position:absolute;top:8px;right:8px;padding:4px 10px;border-radius:4px;border:none;background:rgba(255,255,255,.10);color:#fff;font-size:.68rem;cursor:pointer;font-family:var(--f-head);}
-.copy-code-btn:hover{background:rgba(255,255,255,.18);}
-.conn-ok{color:var(--green);font-weight:700;font-size:.82rem;}
-.conn-warn{color:var(--amber);font-weight:700;font-size:.82rem;}
-.conn-fail{color:var(--red);font-weight:700;font-size:.82rem;}
-.divider{border:none;border-top:1px solid var(--border);margin:22px 0;}
+.step-body p{font-size:.8rem;color:var(--text-2);margin:0;}
+.code-wrap{position:relative;margin-top:8px;}
+.code-block{background:#02020e;color:#a8e6cf;font-family:var(--f-mono);font-size:.7rem;padding:14px 16px;border-radius:var(--r-sm);overflow:auto;max-height:280px;white-space:pre;line-height:1.7;}
+.copy-code-btn{position:absolute;top:8px;right:8px;padding:5px 10px;border-radius:5px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#fff;font-size:.7rem;cursor:pointer;font-family:var(--f-body);display:inline-flex;align-items:center;gap:6px;}
+.copy-code-btn:hover{background:rgba(255,255,255,.16);}
+.conn-ok{color:var(--green);font-weight:600;font-size:.8rem;}
+.conn-warn{color:var(--amber);font-weight:600;font-size:.8rem;}
+.conn-fail{color:var(--red);font-weight:600;font-size:.8rem;}
+.divider{border:none;border-top:1px solid var(--border);margin:24px 0;}
+
+/* Admin responsive */
+@media(max-width:768px){
+  .admin-head{padding:12px 16px;}
+  .admin-logout span{display:none;}
+  .admin-logout{width:36px;padding:0;justify-content:center;}
+  .admin-tabs-bar{padding:8px 12px;}
+  .admin-body{padding:18px 16px;}
+  .pane-head{flex-direction:column;align-items:flex-start;}
+  .a-grid-2{grid-template-columns:1fr;}
+  .form-actions .btn{flex:1;justify-content:center;}
+  .skills-cols{display:none;}
+  .skill-admin-row{grid-template-columns:1fr 64px 34px;}
+  .skill-range{display:none;}
+  .hc-row{flex-wrap:wrap;}
+  .hc-text{flex-basis:calc(100% - 52px);}
+  .hc-pill{margin-left:52px;}
+  .upload-field .btn{display:none;}
+}
+@media(max-width:580px){
+  .photo-slots{grid-template-columns:1fr;}
+  .admin-backdrop{padding:0;}
+  .admin-panel{border-radius:0;max-height:100svh;height:100svh;}
+}
 
 /* ============================================================
    RESPONSIVE
@@ -658,7 +801,7 @@ textarea.a-inp{min-height:80px;resize:vertical;}
     </div>
     <div class="footer-bottom">
       <span>&copy; <span id="footer-year"></span> Arnold Shereni. All rights reserved.</span>
-      <button class="admin-btn" onclick="Admin.open()">.</button>
+      <button class="admin-btn" onclick="Admin.open()" aria-label="Open admin dashboard"><i class="fas fa-lock"></i> Admin</button>
     </div>
   </div>
 </footer>
@@ -687,10 +830,16 @@ textarea.a-inp{min-height:80px;resize:vertical;}
 <div class="admin-backdrop" id="admin-backdrop" role="dialog" aria-modal="true" aria-label="Admin dashboard">
   <div class="admin-panel">
     <div class="admin-head">
-      <h2>⚙ Admin Dashboard</h2>
-      <div style="display:flex;align-items:center;gap:8px">
-        <button class="btn btn-sm" id="logout-btn" onclick="Admin.logout()" style="display:none;background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.2);font-size:.75rem" aria-label="Logout">
-          <i class="fas fa-sign-out-alt"></i> Logout
+      <div class="admin-brand">
+        <div class="admin-brand-icon"><i class="fas fa-sliders-h"></i></div>
+        <div style="min-width:0">
+          <h2>Portfolio Admin</h2>
+          <div class="admin-sub" id="admin-sub">Manage your portfolio content</div>
+        </div>
+      </div>
+      <div class="admin-head-actions">
+        <button class="admin-logout" id="logout-btn" onclick="Admin.logout()" style="display:none" aria-label="Log out">
+          <i class="fas fa-sign-out-alt"></i><span>Log out</span>
         </button>
         <button class="icon-btn" onclick="Admin.close()" aria-label="Close admin"><i class="fas fa-times"></i></button>
       </div>
@@ -699,119 +848,155 @@ textarea.a-inp{min-height:80px;resize:vertical;}
     <!-- Login -->
     <div id="admin-login-screen" class="admin-body">
       <div class="admin-login-wrap">
-        <h3>🔐 Admin Login</h3>
-        <p>Sign in with your Supabase admin account to manage your portfolio</p>
-        <div class="login-error" id="login-error" style="display:none">Incorrect email or password.</div>
+        <div class="login-icon"><i class="fas fa-lock"></i></div>
+        <h3>Welcome back</h3>
+        <p>Sign in with your admin account to manage your portfolio.</p>
+        <div class="login-error" id="login-error" style="display:none" role="alert">Incorrect email or password.</div>
         <div class="admin-login-form">
-          <input class="a-inp" type="email" id="admin-email" placeholder="admin email" autocomplete="username" style="text-align:center">
-          <input class="a-inp" type="password" id="admin-pass" placeholder="••••••••" autocomplete="current-password" style="text-align:center;letter-spacing:4px;margin-bottom:12px">
-          <button class="btn btn-primary" id="admin-login-btn" style="width:100%;justify-content:center" onclick="Admin.login()"><i class="fas fa-unlock-alt"></i> Login</button>
+          <div class="a-group">
+            <label class="a-label" for="admin-email">Email</label>
+            <div class="input-icon"><i class="fas fa-envelope"></i><input class="a-inp" type="email" id="admin-email" placeholder="you@example.com" autocomplete="username"></div>
+          </div>
+          <div class="a-group">
+            <label class="a-label" for="admin-pass">Password</label>
+            <div class="input-icon"><i class="fas fa-key"></i><input class="a-inp" type="password" id="admin-pass" placeholder="Your password" autocomplete="current-password"></div>
+          </div>
+          <button class="btn btn-primary" id="admin-login-btn" style="width:100%;justify-content:center;margin-top:4px" onclick="Admin.login()">Sign in <i class="fas fa-arrow-right"></i></button>
         </div>
-        <p style="margin-top:16px;font-size:.72rem;color:var(--text-3)">Contact the site owner for access.</p>
+        <div class="login-foot"><i class="fas fa-shield-alt"></i> Secured by Supabase Auth</div>
       </div>
     </div>
 
     <!-- Dashboard -->
     <div id="admin-dashboard" style="display:none;flex-direction:column;flex:1;overflow:hidden">
-      <div id="deploy-warning" role="alert" style="display:none;padding:12px 24px;background:rgba(239,68,68,.12);border-bottom:1px solid rgba(239,68,68,.3);color:var(--red);font-size:.80rem;line-height:1.5"></div>
-      <div class="admin-tabs-bar" id="admin-tabs-bar">
-        <button class="tab-btn active" data-tab="projects">📁 Projects</button>
-        <button class="tab-btn" data-tab="about">👤 About</button>
-        <button class="tab-btn" data-tab="skills">📊 Skills</button>
-        <button class="tab-btn" data-tab="photos">🖼 Photos</button>
-        <button class="tab-btn" data-tab="cv">📄 CV</button>
-        <button class="tab-btn" data-tab="setup">⚙ Setup</button>
+      <div id="deploy-warning" class="admin-alert" role="alert"></div>
+      <div class="admin-tabs-bar" id="admin-tabs-bar" role="tablist">
+        <button class="tab-btn active" data-tab="projects"><i class="fas fa-folder-open"></i>Projects</button>
+        <button class="tab-btn" data-tab="about"><i class="fas fa-user"></i>About</button>
+        <button class="tab-btn" data-tab="skills"><i class="fas fa-chart-bar"></i>Skills</button>
+        <button class="tab-btn" data-tab="photos"><i class="fas fa-image"></i>Photos</button>
+        <button class="tab-btn" data-tab="cv"><i class="fas fa-file-alt"></i>CV</button>
+        <button class="tab-btn" data-tab="setup"><i class="fas fa-cog"></i>Setup</button>
       </div>
 
       <div class="admin-body" id="admin-content">
 
         <!-- PROJECTS -->
         <div class="admin-tab-pane active" id="tab-projects">
+          <div class="pane-head">
+            <div><h3>Projects</h3><p>The work shown in the Featured Projects section, newest year first.</p></div>
+          </div>
           <div class="a-form-box">
-            <h4 id="project-form-title">➕ Add New Project</h4>
+            <div class="a-card-head">
+              <h4><span class="h-icon"><i class="fas fa-plus" id="project-form-icon"></i></span><span id="project-form-title">Add new project</span></h4>
+            </div>
             <input type="hidden" id="p-edit-id">
             <div class="a-grid-2">
-              <div class="a-group"><label class="a-label">Title *</label><input class="a-inp" id="p-title" placeholder="My Project"></div>
-              <div class="a-group"><label class="a-label">Year *</label><input class="a-inp" type="number" id="p-year" placeholder="2025" min="2000" max="2099"></div>
+              <div class="a-group"><label class="a-label" for="p-title">Title<span class="req">*</span></label><input class="a-inp" id="p-title" placeholder="e.g. DentaCare"></div>
+              <div class="a-group"><label class="a-label" for="p-year">Year<span class="req">*</span></label><input class="a-inp" type="number" id="p-year" placeholder="2025" min="2000" max="2099"></div>
             </div>
-            <div class="a-group"><label class="a-label">Description *</label><textarea class="a-inp" id="p-desc" placeholder="Brief description..."></textarea></div>
+            <div class="a-group"><label class="a-label" for="p-desc">Description<span class="req">*</span></label><textarea class="a-inp" id="p-desc" placeholder="What it is, who it's for, and what you built."></textarea></div>
             <div class="a-grid-2">
-              <div class="a-group"><label class="a-label">Type</label>
+              <div class="a-group"><label class="a-label" for="p-type">Type</label>
                 <select class="a-inp" id="p-type">
                   <option value="website">Website</option><option value="mobile">Mobile App</option>
                   <option value="desktop">Desktop App</option><option value="ml">ML / AI</option><option value="other">Other</option>
                 </select>
               </div>
-              <div class="a-group"><label class="a-label">Accent Color</label><input class="a-inp" type="color" id="p-color" value="#3b82f6"></div>
-            </div>
-            <div class="a-grid-2">
-              <div class="a-group"><label class="a-label">GitHub URL</label><input class="a-inp" id="p-github" placeholder="https://github.com/..."></div>
-              <div class="a-group"><label class="a-label">Live URL</label><input class="a-inp" id="p-live" placeholder="https://..."></div>
-            </div>
-            <div class="a-group">
-              <label class="a-label">Project Image (optional)</label>
-              <div style="display:flex;gap:10px;align-items:center">
-                <div class="upload-zone" style="flex:1;padding:12px" onclick="document.getElementById('p-img-file').click()">
-                  <i class="fas fa-image"></i><p>Click to upload image</p>
-                  <input type="file" id="p-img-file" accept="image/*" onchange="ProjectAdmin.onImageSelect(this)">
+              <div class="a-group"><label class="a-label" for="p-color-hex">Accent colour</label>
+                <div class="color-field">
+                  <input type="color" id="p-color" value="#3b82f6" aria-label="Pick accent colour" oninput="ProjectAdmin.syncColor('picker')">
+                  <input class="a-inp" id="p-color-hex" value="#3B82F6" maxlength="7" spellcheck="false" oninput="ProjectAdmin.syncColor('hex')">
                 </div>
-                <img id="p-img-preview" src="" alt="" style="display:none;width:80px;height:80px;border-radius:8px;object-fit:cover;border:2px solid var(--border-2)">
               </div>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn btn-primary btn-sm" onclick="ProjectAdmin.save()"><i class="fas fa-save"></i> Save</button>
-              <button class="btn btn-outline btn-sm" onclick="ProjectAdmin.cancelEdit()"><i class="fas fa-times"></i> Cancel</button>
+            <div class="a-grid-2">
+              <div class="a-group"><label class="a-label" for="p-github">GitHub URL <span class="opt">(optional)</span></label>
+                <div class="input-icon"><i class="fab fa-github"></i><input class="a-inp" id="p-github" placeholder="https://github.com/…"></div></div>
+              <div class="a-group"><label class="a-label" for="p-live">Live URL <span class="opt">(optional)</span></label>
+                <div class="input-icon"><i class="fas fa-globe"></i><input class="a-inp" id="p-live" placeholder="https://…"></div></div>
+            </div>
+            <div class="a-group">
+              <label class="a-label">Cover image <span class="opt">(optional)</span></label>
+              <div class="upload-field" id="p-img-zone" onclick="document.getElementById('p-img-file').click()" role="button" tabindex="0">
+                <div class="upload-thumb"><i class="fas fa-image"></i><img id="p-img-preview" src="" alt="" style="display:none"></div>
+                <div class="upload-copy"><strong>Click or drop an image</strong><span>JPG, PNG or WebP · landscape works best</span></div>
+                <span class="btn btn-outline btn-sm"><i class="fas fa-upload"></i> Choose</span>
+                <input type="file" id="p-img-file" accept="image/*" onchange="ProjectAdmin.onImageSelect(this)">
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-outline btn-sm" onclick="ProjectAdmin.cancelEdit()">Cancel</button>
+              <button class="btn btn-primary btn-sm" onclick="ProjectAdmin.save()"><i class="fas fa-check"></i> Save project</button>
             </div>
           </div>
-          <p style="font-size:.80rem;color:var(--text-3);margin-bottom:10px">Existing Projects</p>
+          <div class="list-head"><h4>Your projects <span class="count-pill" id="admin-projects-count">0</span></h4></div>
           <div id="admin-projects-list"></div>
         </div>
 
         <!-- ABOUT -->
         <div class="admin-tab-pane" id="tab-about">
-          <div class="a-group"><label class="a-label">Bio — Paragraph 1 *</label><textarea class="a-inp" id="a-bio1" rows="5" placeholder="Tell your story..."></textarea></div>
-          <div class="a-group"><label class="a-label">Bio — Paragraph 2 (optional)</label><textarea class="a-inp" id="a-bio2" rows="5" placeholder="Continue..."></textarea></div>
-          <button class="btn btn-primary btn-sm" onclick="AboutAdmin.save()"><i class="fas fa-save"></i> Save Bio</button>
+          <div class="pane-head">
+            <div><h3>About</h3><p>The bio shown next to your photo in the About section.</p></div>
+          </div>
+          <div class="a-form-box">
+            <div class="a-group"><label class="a-label" for="a-bio1">First paragraph<span class="req">*</span></label><textarea class="a-inp" id="a-bio1" rows="5" placeholder="Who you are and what you do…"></textarea></div>
+            <div class="a-group"><label class="a-label" for="a-bio2">Second paragraph <span class="opt">(optional)</span></label><textarea class="a-inp" id="a-bio2" rows="5" placeholder="What you're exploring next…"></textarea>
+              <p class="a-hint">Plain text only. Keep each paragraph to 2–3 sentences for easy reading.</p></div>
+            <div class="form-actions">
+              <button class="btn btn-primary btn-sm" onclick="AboutAdmin.save()"><i class="fas fa-check"></i> Save bio</button>
+            </div>
+          </div>
         </div>
 
         <!-- SKILLS -->
         <div class="admin-tab-pane" id="tab-skills">
-          <p style="font-size:.82rem;color:var(--text-2);margin-bottom:14px">Edit skill names and proficiency percentages (0–100).</p>
-          <div id="skills-admin-list"></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-            <button class="btn btn-outline btn-sm" onclick="SkillsAdmin.addRow()"><i class="fas fa-plus"></i> Add Skill</button>
-            <button class="btn btn-primary btn-sm" onclick="SkillsAdmin.save()"><i class="fas fa-save"></i> Save Skills</button>
+          <div class="pane-head">
+            <div><h3>Skills</h3><p>Shown as progress bars in the About section, in this order.</p></div>
+          </div>
+          <div class="a-form-box">
+            <div class="skills-cols"><span>Skill</span><span>Proficiency</span><span style="text-align:center">%</span><span></span></div>
+            <div id="skills-admin-list"></div>
+            <div class="form-actions" style="justify-content:space-between">
+              <button class="btn btn-outline btn-sm" onclick="SkillsAdmin.addRow()"><i class="fas fa-plus"></i> Add skill</button>
+              <button class="btn btn-primary btn-sm" onclick="SkillsAdmin.save()"><i class="fas fa-check"></i> Save skills</button>
+            </div>
           </div>
         </div>
 
         <!-- PHOTOS -->
         <div class="admin-tab-pane" id="tab-photos">
-          <p style="font-size:.83rem;color:var(--text-2);margin-bottom:16px">Each location has its own independent photo — upload them separately. Changes go live instantly for all visitors.</p>
+          <div class="pane-head">
+            <div><h3>Photos</h3><p>Each spot has its own photo. Uploads go live for all visitors straight away.</p></div>
+          </div>
           <div class="photo-slots">
             <div class="photo-slot">
-              <div class="photo-slot-label">Navbar Avatar</div>
               <div class="photo-slot-prev" id="prev-nav">AS</div>
+              <div class="photo-slot-label">Navbar avatar</div>
+              <div class="photo-slot-hint">Small circle · square photo</div>
               <div class="photo-slot-actions">
                 <button class="btn btn-sm btn-outline" onclick="document.getElementById('file-nav').click()"><i class="fas fa-upload"></i> Upload</button>
-                <button class="btn btn-sm btn-danger" id="del-nav" style="display:none" onclick="PhotoAdmin.remove('nav_photo','prev-nav','del-nav')"><i class="fas fa-trash"></i></button>
+                <button class="icon-action danger" id="del-nav" style="display:none" onclick="PhotoAdmin.remove('nav_photo','prev-nav','del-nav')" aria-label="Remove navbar avatar"><i class="fas fa-trash-alt"></i></button>
               </div>
               <input type="file" id="file-nav" accept="image/*" style="display:none" onchange="PhotoAdmin.upload(this,'nav_photo','prev-nav','del-nav')">
             </div>
             <div class="photo-slot">
-              <div class="photo-slot-label">Hero Photo</div>
-              <div class="photo-slot-prev rect" id="prev-hero">🧑‍💻</div>
+              <div class="photo-slot-prev rect" id="prev-hero"><i class="fas fa-user"></i></div>
+              <div class="photo-slot-label">Hero photo</div>
+              <div class="photo-slot-hint">Top of the page · portrait</div>
               <div class="photo-slot-actions">
                 <button class="btn btn-sm btn-outline" onclick="document.getElementById('file-hero').click()"><i class="fas fa-upload"></i> Upload</button>
-                <button class="btn btn-sm btn-danger" id="del-hero" style="display:none" onclick="PhotoAdmin.remove('hero_photo','prev-hero','del-hero')"><i class="fas fa-trash"></i></button>
+                <button class="icon-action danger" id="del-hero" style="display:none" onclick="PhotoAdmin.remove('hero_photo','prev-hero','del-hero')" aria-label="Remove hero photo"><i class="fas fa-trash-alt"></i></button>
               </div>
               <input type="file" id="file-hero" accept="image/*" style="display:none" onchange="PhotoAdmin.upload(this,'hero_photo','prev-hero','del-hero')">
             </div>
             <div class="photo-slot">
-              <div class="photo-slot-label">About Photo</div>
-              <div class="photo-slot-prev rect" id="prev-about">🧑‍💻</div>
+              <div class="photo-slot-prev rect" id="prev-about"><i class="fas fa-user"></i></div>
+              <div class="photo-slot-label">About photo</div>
+              <div class="photo-slot-hint">About section · portrait</div>
               <div class="photo-slot-actions">
                 <button class="btn btn-sm btn-outline" onclick="document.getElementById('file-about').click()"><i class="fas fa-upload"></i> Upload</button>
-                <button class="btn btn-sm btn-danger" id="del-about" style="display:none" onclick="PhotoAdmin.remove('about_photo','prev-about','del-about')"><i class="fas fa-trash"></i></button>
+                <button class="icon-action danger" id="del-about" style="display:none" onclick="PhotoAdmin.remove('about_photo','prev-about','del-about')" aria-label="Remove about photo"><i class="fas fa-trash-alt"></i></button>
               </div>
               <input type="file" id="file-about" accept="image/*" style="display:none" onchange="PhotoAdmin.upload(this,'about_photo','prev-about','del-about')">
             </div>
@@ -820,58 +1005,76 @@ textarea.a-inp{min-height:80px;resize:vertical;}
 
         <!-- CV -->
         <div class="admin-tab-pane" id="tab-cv">
-          <p style="font-size:.83rem;color:var(--text-2);margin-bottom:16px">Your CV is stored in Supabase Storage. Visitors open it directly from there via the Download CV button.</p>
-          <div class="upload-zone" onclick="document.getElementById('file-cv').click()">
-            <i class="fas fa-file-alt"></i>
-            <p style="font-weight:600;margin-top:4px">Click to upload CV</p>
-            <p>PDF, DOC, DOCX — max 10 MB</p>
+          <div class="pane-head">
+            <div><h3>CV</h3><p>Visitors get this file from the Download CV button on your homepage.</p></div>
+          </div>
+          <div class="upload-zone" id="cv-zone" onclick="document.getElementById('file-cv').click()" role="button" tabindex="0">
+            <div class="upload-zone-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+            <strong>Click or drop your CV here</strong>
+            <span>PDF, DOC or DOCX · max 10 MB · replaces the current file</span>
             <input type="file" id="file-cv" accept=".pdf,.doc,.docx" onchange="CVAdmin.upload(this)">
           </div>
-          <div id="cv-status" style="margin-top:14px;font-size:.85rem;color:var(--text-2)"></div>
+          <div id="cv-status"></div>
         </div>
 
         <!-- SETUP -->
         <div class="admin-tab-pane" id="tab-setup">
+          <div class="pane-head">
+            <div><h3>Setup</h3><p>System status and one-time configuration.</p></div>
+          </div>
           <!-- Health check — live status of everything visitors depend on -->
           <div class="a-form-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-              <h4 style="margin:0">🩺 Site Health</h4>
+            <div class="a-card-head">
+              <h4><span class="h-icon"><i class="fas fa-heartbeat"></i></span>Site health</h4>
               <button class="btn btn-outline btn-sm" onclick="SetupAdmin.healthCheck()"><i class="fas fa-sync-alt"></i> Re-check</button>
             </div>
-            <div style="display:grid;gap:10px;font-size:.80rem">
-              <div><strong>Connection:</strong> <span id="hc-conn">—</span></div>
-              <div><strong>Security:</strong> <span id="hc-sec">—</span></div>
-              <div><strong>Live updates:</strong> <span id="hc-rt">—</span></div>
+            <div class="hc-list">
+              <div class="hc-row" id="hc-conn-row" data-state="pending">
+                <div class="hc-icon"><i class="fas fa-plug"></i></div>
+                <div class="hc-text"><div class="hc-title">Connection</div><div class="hc-detail" id="hc-conn">—</div></div>
+                <span class="hc-pill" id="hc-conn-pill">Checking</span>
+              </div>
+              <div class="hc-row" id="hc-sec-row" data-state="pending">
+                <div class="hc-icon"><i class="fas fa-shield-alt"></i></div>
+                <div class="hc-text"><div class="hc-title">Security</div><div class="hc-detail" id="hc-sec">—</div></div>
+                <span class="hc-pill" id="hc-sec-pill">Checking</span>
+              </div>
+              <div class="hc-row" id="hc-rt-row" data-state="pending">
+                <div class="hc-icon"><i class="fas fa-bolt"></i></div>
+                <div class="hc-text"><div class="hc-title">Live updates</div><div class="hc-detail" id="hc-rt">—</div></div>
+                <span class="hc-pill" id="hc-rt-pill">Checking</span>
+              </div>
             </div>
-            <p style="font-size:.76rem;color:var(--text-2);margin:14px 0 0">
-              <strong>How changes reach visitors:</strong> content you save here (projects, photos, bio, skills, CV) goes straight to Supabase and appears for every visitor immediately — open pages update by themselves. No redeploy needed.
-              Code changes are different: push to GitHub <code>main</code> and Netlify redeploys automatically within a minute.
-            </p>
+            <div class="hc-note">
+              <i class="fas fa-info-circle"></i>
+              <p><strong>How changes reach visitors:</strong> content you save here goes straight to Supabase and appears for every visitor immediately — open pages update by themselves, no redeploy needed.
+              Code changes are different: push to GitHub <code>main</code> and Netlify redeploys within a minute.</p>
+            </div>
           </div>
 
           <details class="a-form-box">
-            <summary style="cursor:pointer;font-weight:600;font-size:.88rem">🔗 Advanced: Supabase connection</summary>
-            <p style="font-size:.76rem;color:var(--text-2);margin:12px 0">The connection is built into the deployed page, so you normally never touch this. Use it only to point the site at a different Supabase project.</p>
-            <div class="a-group"><label class="a-label">Supabase Project URL</label><input class="a-inp" id="cfg-url" placeholder="https://xxxxxxxx.supabase.co"></div>
-            <div class="a-group"><label class="a-label">API Key (anon / publishable)</label><input class="a-inp" id="cfg-key" placeholder="eyJ... or sb_publishable_..."></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px;margin-bottom:14px">
-              <button class="btn btn-primary btn-sm" onclick="SetupAdmin.save()"><i class="fas fa-save"></i> Save &amp; Connect</button>
-              <button class="btn btn-outline btn-sm" onclick="SetupAdmin.test()"><i class="fas fa-plug"></i> Test Connection</button>
+            <summary><span class="h-icon"><i class="fas fa-database"></i></span>Advanced: Supabase connection<i class="fas fa-chevron-down chev"></i></summary>
+            <p style="font-size:.8rem;color:var(--text-2);margin:8px 0 16px">The connection is built into the deployed page, so you normally never touch this. Use it only to point the site at a different Supabase project.</p>
+            <div class="a-group"><label class="a-label" for="cfg-url">Project URL</label><input class="a-inp" id="cfg-url" placeholder="https://xxxxxxxx.supabase.co"></div>
+            <div class="a-group"><label class="a-label" for="cfg-key">API key <span class="opt">(anon / publishable)</span></label><input class="a-inp" id="cfg-key" placeholder="sb_publishable_… or eyJ…" spellcheck="false"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px">
+              <button class="btn btn-primary btn-sm" onclick="SetupAdmin.save()"><i class="fas fa-save"></i> Save &amp; connect</button>
+              <button class="btn btn-outline btn-sm" onclick="SetupAdmin.test()"><i class="fas fa-plug"></i> Test connection</button>
               <span id="conn-result"></span>
             </div>
-            <div style="border-top:1px solid var(--border);padding-top:14px">
-              <p style="font-size:.76rem;color:var(--text-2);margin-bottom:10px">
+            <div style="border-top:1px solid var(--border);padding-top:16px">
+              <p style="font-size:.78rem;color:var(--text-2);margin-bottom:10px">
                 After changing the connection, download this page with the new details built in, replace <code>index.html</code> in the repo, and push.
               </p>
-              <button id="dl-cfg-btn" class="btn btn-success btn-sm" style="width:100%;justify-content:center" onclick="SetupAdmin.downloadConfigured()">
-                <i class="fas fa-download"></i> Download Configured File (index.html)
+              <button id="dl-cfg-btn" class="btn btn-outline btn-sm" onclick="SetupAdmin.downloadConfigured()">
+                <i class="fas fa-download"></i> Download configured index.html
               </button>
             </div>
           </details>
 
           <hr class="divider">
-          <h4 style="margin-bottom:6px;font-size:.9rem">📋 Fresh install — only for a brand-new Supabase project</h4>
-          <p style="font-size:.76rem;color:var(--text-3);margin-bottom:14px">Already done for this site. Kept here as a record and for rebuilding from scratch.</p>
+          <h4 style="margin-bottom:4px;font-size:.95rem">Fresh install</h4>
+          <p style="font-size:.8rem;color:var(--text-3);margin-bottom:18px">Only for a brand-new Supabase project. Already done for this site — kept as a record and for rebuilding from scratch.</p>
           <div class="setup-step">
             <div class="step-num">1</div>
             <div class="step-body">
@@ -883,7 +1086,7 @@ textarea.a-inp{min-height:80px;resize:vertical;}
             <div class="step-num">2</div>
             <div class="step-body">
               <h4>Run this SQL once in Supabase SQL Editor</h4>
-              <div class="code-block" id="setup-sql">-- Supabase Dashboard → SQL Editor → New Query → paste → Run
+              <div class="code-wrap"><div class="code-block" id="setup-sql">-- Supabase Dashboard → SQL Editor → New Query → paste → Run
 
 create table if not exists projects (
   id bigint primary key generated always as identity,
@@ -946,7 +1149,8 @@ alter publication supabase_realtime add table projects, about_me, skills, settin
 
 -- Finally: create your admin user (Authentication → Users → Add user), then allow it:
 insert into admins (user_id) select id from auth.users where email = 'YOUR-ADMIN-EMAIL' on conflict do nothing;</div>
-              <button class="copy-code-btn" onclick="SetupAdmin.copySQL()">Copy</button>
+                <button class="copy-code-btn" onclick="SetupAdmin.copySQL()"><i class="fas fa-copy"></i> Copy</button>
+              </div>
             </div>
           </div>
           <div class="setup-step">
@@ -1393,7 +1597,8 @@ const Admin = (() => {
     });
   }
 
-  function _loadDashboard() {
+  async function _loadDashboard() {
+    await App.ready();   // never populate forms with placeholder defaults
     const s = State.get();
     ProjectAdmin.renderList();
     document.getElementById('a-bio1').value = s.about.bio1 || '';
@@ -1433,12 +1638,15 @@ const Admin = (() => {
     document.getElementById('admin-login-screen').style.display = 'none';
     document.getElementById('admin-dashboard').style.display    = 'flex';
     document.getElementById('logout-btn').style.display         = '';
+    document.getElementById('admin-sub').innerHTML =
+      `<span class="live-dot"></span>Signed in as ${esc(API.adminEmail || 'admin')}`;
   }
 
   function _showLogin(msg) {
     document.getElementById('admin-login-screen').style.display = '';
     document.getElementById('admin-dashboard').style.display    = 'none';
     document.getElementById('logout-btn').style.display         = 'none';
+    document.getElementById('admin-sub').textContent            = 'Manage your portfolio content';
     if (msg) {
       const el = document.getElementById('login-error');
       el.textContent = msg; el.style.display = 'block';
@@ -1513,9 +1721,26 @@ const Admin = (() => {
     document.getElementById('admin-pass').value = '';
   }
 
+  /* Upload areas: drag-and-drop files onto them, or press Enter/Space to open the picker. */
+  function _initDropZones() {
+    [['p-img-zone','p-img-file'], ['cv-zone','file-cv']].forEach(([zoneId, inputId]) => {
+      const zone = document.getElementById(zoneId), input = document.getElementById(inputId);
+      if (!zone || !input) return;
+      zone.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+      ['dragenter','dragover'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add('dragover'); }));
+      ['dragleave','drop'].forEach(ev => zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove('dragover'); }));
+      zone.addEventListener('drop', e => {
+        if (!e.dataTransfer?.files?.length) return;
+        input.files = e.dataTransfer.files;
+        input.dispatchEvent(new Event('change'));
+      });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     _initTabs();
     _initFocusTrap();
+    _initDropZones();
     ['admin-email','admin-pass'].forEach(id =>
       document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') Admin.login(); }));
     /* Escape key closes whichever overlay is open */
@@ -1539,21 +1764,38 @@ const ProjectAdmin = (() => {
   function renderList() {
     const el = document.getElementById('admin-projects-list');
     const projects = State.get('projects');
-    if (!projects.length) { el.innerHTML = '<p style="color:var(--text-3);text-align:center;padding:20px">No projects yet.</p>'; return; }
+    const count = document.getElementById('admin-projects-count');
+    if (count) count.textContent = projects.length;
+    if (!projects.length) { el.innerHTML = '<div class="a-empty"><i class="fas fa-folder-open"></i>No projects yet — add your first one above.</div>'; return; }
     el.innerHTML = projects.map(p => {
       const t = CONFIG.PROJECT_TYPES[p.type] || CONFIG.PROJECT_TYPES.other;
       const id  = Number(p.id);
       const img = safeUrl(p.image_url);
-      return `<div class="a-card">
+      const links = [p.github_url && '<i class="fab fa-github" title="Has GitHub link"></i>', p.live_url && '<i class="fas fa-globe" title="Has live link"></i>'].filter(Boolean).join(' ');
+      return `<div class="a-card${id == _editId ? ' editing' : ''}">
         <div class="a-thumb" style="background:${safeColor(p.color)}20">${img ? `<img src="${img}" alt="">` : t.icon}</div>
         <div class="a-card-info">
-          <h4>${esc(p.title)}</h4><small>${esc(p.year)} · ${t.label}</small>
-          <div class="a-card-actions">
-            <button class="btn btn-sm btn-outline" onclick="ProjectAdmin.edit(${id})"><i class="fas fa-edit"></i> Edit</button>
-            <button class="btn btn-sm btn-danger"  onclick="ProjectAdmin.delete(${id})"><i class="fas fa-trash"></i> Delete</button>
-          </div>
+          <h4>${esc(p.title)}</h4>
+          <small>${esc(p.year)}<span class="dot-sep"></span>${t.label}${links ? `<span class="dot-sep"></span>${links}` : ''}</small>
+        </div>
+        <div class="a-card-actions">
+          <button class="icon-action" onclick="ProjectAdmin.edit(${id})" aria-label="Edit ${esc(p.title)}" title="Edit"><i class="fas fa-pen"></i></button>
+          <button class="icon-action danger" onclick="ProjectAdmin.delete(${id})" aria-label="Delete ${esc(p.title)}" title="Delete"><i class="fas fa-trash-alt"></i></button>
         </div></div>`;
     }).join('');
+  }
+
+  /* Keep the colour swatch and hex text field in step */
+  function syncColor(from) {
+    const picker = document.getElementById('p-color'), hex = document.getElementById('p-color-hex');
+    if (from === 'picker') { hex.value = picker.value.toUpperCase(); return; }
+    const v = hex.value.trim().startsWith('#') ? hex.value.trim() : '#' + hex.value.trim();
+    if (/^#[0-9a-f]{6}$/i.test(v)) picker.value = v.toLowerCase();
+  }
+
+  function _setFormMode(editing) {
+    document.getElementById('project-form-title').textContent = editing ? 'Edit project' : 'Add new project';
+    document.getElementById('project-form-icon').className   = editing ? 'fas fa-pen' : 'fas fa-plus';
   }
 
   async function save() {
@@ -1574,6 +1816,7 @@ const ProjectAdmin = (() => {
     }
 
     const row = { title, description:desc, year, type:document.getElementById('p-type').value, color:document.getElementById('p-color').value, github_url:document.getElementById('p-github').value.trim(), live_url:document.getElementById('p-live').value.trim(), image_url:imageUrl };
+    const isEdit = _editId !== null;   // capture now: cancelEdit() below resets _editId
     try {
       if (_editId) {
         const [u] = await API.update('projects', `id=eq.${_editId}`, row);
@@ -1586,21 +1829,26 @@ const ProjectAdmin = (() => {
       Renderer.renderYearFilters(State.get('projects'), State.get('yearFilter'));
       renderList(); cancelEdit();
       Realtime.notify('projects'); // push change to all open tabs & devices
-      UI.toast(_editId ? 'Project updated! ✓' : 'Project added! ✓','success');
+      UI.toast(isEdit ? 'Project updated! ✓' : 'Project added! ✓','success');
     } catch(e) { UI.toast('Save failed: ' + e.message,'error'); }
   }
 
   function edit(id) {
     const p = State.get('projects').find(x => x.id == id); if (!p) return;
     _editId = id; _newImg = null;
-    document.getElementById('project-form-title').textContent = '✏️ Edit Project';
-    ['p-title','p-desc','p-year','p-type','p-color','p-github','p-live'].forEach(field => {
-      const map = { 'p-title':'title','p-desc':'description','p-year':'year','p-type':'type','p-color':'color','p-github':'github_url','p-live':'live_url' };
+    _setFormMode(true);
+    ['p-title','p-desc','p-year','p-type','p-github','p-live'].forEach(field => {
+      const map = { 'p-title':'title','p-desc':'description','p-year':'year','p-type':'type','p-github':'github_url','p-live':'live_url' };
       document.getElementById(field).value = p[map[field]] || '';
     });
+    document.getElementById('p-color').value = safeColor(p.color).length === 7 ? safeColor(p.color) : '#3b82f6';
+    syncColor('picker');
     const prev = document.getElementById('p-img-preview');
-    if (p.image_url) { prev.src = p.image_url; prev.style.display = 'block'; } else prev.style.display = 'none';
-    document.getElementById('admin-content').scrollTop = 0;
+    const img  = safeUrl(p.image_url);
+    if (img) { prev.src = p.image_url; prev.style.display = 'block'; } else prev.style.display = 'none';
+    renderList();
+    document.getElementById('admin-content').scrollTo({ top:0, behavior:'smooth' });
+    document.getElementById('p-title').focus({ preventScroll:true });
   }
 
   async function del(id) {
@@ -1617,13 +1865,16 @@ const ProjectAdmin = (() => {
   }
 
   function cancelEdit() {
+    const wasEditing = _editId !== null;
     _editId = null; _newImg = null;
-    document.getElementById('project-form-title').textContent = '➕ Add New Project';
+    _setFormMode(false);
     ['p-title','p-desc','p-year','p-github','p-live'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('p-type').value = 'website';
     document.getElementById('p-color').value = '#3b82f6';
+    syncColor('picker');
     document.getElementById('p-img-preview').style.display = 'none';
     document.getElementById('p-img-file').value = '';
+    if (wasEditing) renderList();   // clear the "editing" highlight
   }
 
   function onImageSelect(input) {
@@ -1632,7 +1883,7 @@ const ProjectAdmin = (() => {
     prev.src = URL.createObjectURL(_newImg); prev.style.display = 'block';
   }
 
-  return { save, edit, delete:del, cancelEdit, onImageSelect, renderList };
+  return { save, edit, delete:del, cancelEdit, onImageSelect, renderList, syncColor };
 })();
 
 /* ── About Admin ── */
@@ -1656,15 +1907,35 @@ const AboutAdmin = (() => {
 /* ── Skills Admin ── */
 const SkillsAdmin = (() => {
   function renderList() {
-    document.getElementById('skills-admin-list').innerHTML = State.get('skills').map((s,i) => `
+    const skills = State.get('skills');
+    if (!skills.length) { document.getElementById('skills-admin-list').innerHTML = '<div class="a-empty"><i class="fas fa-chart-bar"></i>No skills yet — add one below.</div>'; return; }
+    document.getElementById('skills-admin-list').innerHTML = skills.map((s,i) => {
+      const pct = Math.min(100, Math.max(0, parseInt(s.pct, 10) || 0));
+      return `
       <div class="skill-admin-row">
-        <input class="a-inp skill-name-inp" value="${esc(s.name)}" placeholder="Skill name">
-        <input class="a-inp skill-pct-inp" type="number" value="${esc(s.pct)}" min="0" max="100">
-        <button class="skill-del-btn" onclick="SkillsAdmin.removeRow(${i})" aria-label="Remove"><i class="fas fa-times"></i></button>
-      </div>`).join('');
+        <input class="a-inp skill-name-inp" value="${esc(s.name)}" placeholder="Skill name" aria-label="Skill name">
+        <input class="skill-range" type="range" min="0" max="100" value="${pct}" aria-label="Proficiency"
+               oninput="this.parentElement.querySelector('.skill-pct-inp').value=this.value">
+        <input class="a-inp skill-pct-inp" type="number" value="${pct}" min="0" max="100" aria-label="Percent"
+               oninput="this.parentElement.querySelector('.skill-range').value=this.value">
+        <button class="icon-action danger" onclick="SkillsAdmin.removeRow(${i})" aria-label="Remove ${esc(s.name)}" title="Remove"><i class="fas fa-times"></i></button>
+      </div>`;
+    }).join('');
   }
-  function addRow()    { State.set({ skills:[...State.get('skills'),{ name:'New Skill', pct:50 }] }); renderList(); }
-  function removeRow(i){ const sk=[...State.get('skills')]; sk.splice(i,1); State.set({skills:sk}); renderList(); }
+
+  /* Read the rows as currently typed, so add/remove doesn't discard unsaved edits */
+  function _readRows() {
+    return [...document.querySelectorAll('.skill-admin-row')].map(r => ({
+      name: r.querySelector('.skill-name-inp').value,
+      pct : Math.min(100, Math.max(0, parseInt(r.querySelector('.skill-pct-inp').value, 10) || 0)),
+    }));
+  }
+  function addRow() {
+    State.set({ skills:[..._readRows(), { name:'', pct:50 }] }); renderList();
+    const inputs = document.querySelectorAll('.skill-name-inp');
+    inputs[inputs.length - 1]?.focus();
+  }
+  function removeRow(i){ const sk=_readRows(); sk.splice(i,1); State.set({skills:sk}); renderList(); }
   async function save() {
     if (!API.isConfigured()) { UI.toast('Configure Supabase first.','error'); return; }
     const rows   = document.querySelectorAll('.skill-admin-row');
@@ -1698,7 +1969,7 @@ const PhotoAdmin = (() => {
     const prev = document.getElementById(prevId);
     const del  = document.getElementById(delId);
     const src = safeUrl(url);
-    prev.innerHTML = src ? `<img src="${src}" alt="">` : (circle ? 'AS' : '🧑‍💻');
+    prev.innerHTML = src ? `<img src="${src}" alt="">` : (circle ? 'AS' : '<i class="fas fa-user"></i>');
     if (del) del.style.display = url ? '' : 'none';
   }
   async function upload(input, key, prevId, delId) {
@@ -1742,11 +2013,15 @@ const CVAdmin = (() => {
     const name = State.get('settings').cv_name;
     const el   = document.getElementById('cv-status');
     if (!el) return;
+    const isWord = /\.docx?$/i.test(name || '');
     el.innerHTML = url
-      ? `<i class="fas fa-check-circle" style="color:var(--green)"></i> Uploaded: <strong>${esc(name||'CV')}</strong>
-         &nbsp;—&nbsp; <a href="${safeUrl(url)}" target="_blank" rel="noopener" style="color:var(--blue)">Preview</a>
-         &nbsp;·&nbsp; <button onclick="CVAdmin.remove()" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:.83rem">Remove</button>`
-      : 'No CV uploaded yet.';
+      ? `<div class="file-card">
+           <div class="file-icon"${isWord ? ' style="background:rgba(59,130,246,.1);color:var(--blue)"' : ''}><i class="fas ${isWord ? 'fa-file-word' : 'fa-file-pdf'}"></i></div>
+           <div class="file-meta"><strong>${esc(name||'CV')}</strong><span><i class="fas fa-check-circle"></i> Live — visitors can download it</span></div>
+           <a class="icon-action" href="${safeUrl(url)}" target="_blank" rel="noopener" aria-label="Preview CV" title="Preview"><i class="fas fa-external-link-alt"></i></a>
+           <button class="icon-action danger" onclick="CVAdmin.remove()" aria-label="Remove CV" title="Remove"><i class="fas fa-trash-alt"></i></button>
+         </div>`
+      : '<div class="a-empty" style="margin-top:16px"><i class="fas fa-file-alt"></i>No CV uploaded yet — the Download CV button will show a message until you add one.</div>';
   }
   async function upload(input) {
     if (!API.isConfigured()) { UI.toast('Configure Supabase first.','error'); return; }
@@ -1821,9 +2096,16 @@ const SetupAdmin = (() => {
 
   /* Site Health panel: checks the three things visitors depend on. */
   async function healthCheck() {
-    const set = (id, cls, html) => { const el = document.getElementById(id); if (el) el.innerHTML = `<span class="${cls}">${html}</span>`; };
-    const ok = (id, t) => set(id, 'conn-ok', `✅ ${t}`), warn = (id, t) => set(id, 'conn-warn', `⚠️ ${t}`), bad = (id, t) => set(id, 'conn-fail', `❌ ${t}`);
-    ['hc-conn','hc-sec','hc-rt'].forEach(id => set(id, '', '<i class="fas fa-spinner fa-spin"></i> checking…'));
+    /* Each row: data-state drives the icon/pill colour; the pill gives a one-word verdict. */
+    const PILL = { ok:'Healthy', warn:'Attention', bad:'Problem', pending:'Checking…' };
+    const set = (id, state, html) => {
+      const row = document.getElementById(`${id}-row`); if (!row) return;
+      row.dataset.state = state;
+      document.getElementById(id).innerHTML = html;
+      document.getElementById(`${id}-pill`).textContent = PILL[state];
+    };
+    const ok = (id, t) => set(id, 'ok', t), warn = (id, t) => set(id, 'warn', t), bad = (id, t) => set(id, 'bad', t);
+    ['hc-conn','hc-sec','hc-rt'].forEach(id => set(id, 'pending', 'Running check…'));
 
     /* Connection */
     if (!API.isConfigured()) bad('hc-conn', 'Not connected to Supabase.');
@@ -1842,7 +2124,8 @@ const SetupAdmin = (() => {
     else if (isAdmin === false) bad('hc-sec', `${esc(API.adminEmail || 'This account')} is not on the admin allowlist — saves will be rejected.`);
     else                        bad('hc-sec', 'Database is writable by anyone — run supabase/001_lock_down_writes.sql.');
 
-    /* Live updates */
+    /* Live updates — give a fresh connection up to ~4 s to confirm before reporting */
+    for (let i = 0; i < 8 && ['connecting','off'].includes(Realtime.status()); i++) await new Promise(r => setTimeout(r, 500));
     const rt = Realtime.status();
     if (rt === 'live')             ok('hc-rt', 'On — open pages update automatically when you save.');
     else if (rt === 'unavailable') warn('hc-rt', 'Off — run supabase/002_enable_realtime.sql. (Visitors still get changes on their next visit or when they return to the tab.)');
@@ -1905,7 +2188,7 @@ const SetupAdmin = (() => {
       UI.toast('Download failed: ' + e.message + '. Make sure you are on a server (not file://).', 'error');
     } finally {
       dlBtn.disabled = false;
-      dlBtn.innerHTML = '<i class="fas fa-download"></i> Download Configured File';
+      dlBtn.innerHTML = '<i class="fas fa-download"></i> Download configured index.html';
     }
   }
 
@@ -2166,7 +2449,13 @@ const App = (() => {
     ).join('');
   }
 
-  async function loadData() {
+  /* loadData() records its promise so the admin can wait for real data before filling
+     its forms — otherwise opening the admin early would show (and could save) defaults. */
+  let _ready = null;
+  function loadData() { _ready = _loadData(); return _ready; }
+  const ready = () => _ready || Promise.resolve();
+
+  async function _loadData() {
     if (API.isConfigured() && !API.isEmbedded()) {
       console.warn('[App] Using credentials from localStorage — this page has NO embedded Supabase credentials. '
         + 'Other visitors will see an empty portfolio. Use Admin → Setup → Download Configured File and redeploy.');
@@ -2250,7 +2539,7 @@ const App = (() => {
     }
   }
 
-  return { initContactForm, downloadCV, filterByYear, loadData, refreshSection };
+  return { initContactForm, downloadCV, filterByYear, loadData, ready, refreshSection };
 })();
 
 
