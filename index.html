@@ -8,11 +8,18 @@
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%233b82f6'/><text x='16' y='22' text-anchor='middle' font-family='Arial Black,sans-serif' font-weight='900' font-size='14' fill='white'>AS</text></svg>">
   <!-- Open Graph (social sharing previews) -->
+  <link rel="canonical" href="https://ashereni.netlify.app/">
   <meta property="og:type"        content="website">
+  <meta property="og:url"         content="https://ashereni.netlify.app/">
+  <meta property="og:site_name"   content="Arnold Shereni">
   <meta property="og:title"       content="Arnold Shereni · IT Professional">
   <meta property="og:description" content="IT student and developer from Harare, Zimbabwe — full-stack, mobile apps, and ML. Open to opportunities.">
-  <meta property="og:image"       content="">
-  <meta name="twitter:card"       content="summary">
+  <meta property="og:image"       content="https://ashereni.netlify.app/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt"   content="Arnold Shereni — IT Student · Full-Stack · ML &amp; Beyond">
+  <meta name="twitter:card"       content="summary_large_image">
+  <meta name="twitter:image"      content="https://ashereni.netlify.app/og-image.png">
   <meta name="twitter:title"      content="Arnold Shereni · IT Professional">
   <meta name="twitter:description" content="IT student and developer from Harare, Zimbabwe. Building full-stack apps and exploring ML.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -825,37 +832,26 @@ textarea.a-inp{min-height:80px;resize:vertical;}
 
         <!-- SETUP -->
         <div class="admin-tab-pane" id="tab-setup">
-          <!-- How it works -->
-          <div style="background:linear-gradient(135deg,rgba(59,130,246,.08),transparent);border:1px solid rgba(59,130,246,.18);border-radius:var(--r-md);padding:18px;margin-bottom:18px;">
-            <p style="font-size:.85rem;font-weight:700;margin-bottom:12px;color:var(--text)">⚡ How it works &mdash; read this first</p>
-
-            <div style="display:grid;gap:12px">
-              <div style="display:flex;gap:10px;align-items:flex-start">
-                <div style="width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;flex-shrink:0">A</div>
-                <div>
-                  <p style="font-size:.80rem;font-weight:600;color:var(--text);margin-bottom:2px">Enter your credentials here (once, right now)</p>
-                  <p style="font-size:.76rem;color:var(--text-2);margin-bottom:0">Paste your Supabase URL &amp; key below. Hit <strong>Save &amp; Connect</strong> until you see &#10003;. This saves them to your browser for this session.</p>
-                </div>
-              </div>
-              <div style="display:flex;gap:10px;align-items:flex-start">
-                <div style="width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;flex-shrink:0">B</div>
-                <div>
-                  <p style="font-size:.80rem;font-weight:600;color:var(--text);margin-bottom:2px">Download &amp; deploy once &mdash; this is the key step</p>
-                  <p style="font-size:.76rem;color:var(--text-2);margin-bottom:0">Click <strong>"Download Configured File"</strong> below. Your credentials get baked inside <code>index.html</code>. Deploy that file to Netlify once. Now every visitor &mdash; on any device, any browser &mdash; loads real data automatically. <strong>You never need to enter credentials again.</strong></p>
-                </div>
-              </div>
-              <div style="display:flex;gap:10px;align-items:flex-start">
-                <div style="width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;flex-shrink:0">C</div>
-                <div>
-                  <p style="font-size:.80rem;font-weight:600;color:var(--text);margin-bottom:2px">All future updates are live &mdash; no more deploys, ever</p>
-                  <p style="font-size:.76rem;color:var(--text-2);margin-bottom:0">You save a project, photo, or bio change here &rarr; Supabase updates &rarr; a live WebSocket broadcasts the change &rarr; <strong>every open browser tab worldwide refreshes automatically</strong> within milliseconds. No visitor needs to hit refresh.</p>
-                </div>
-              </div>
+          <!-- Health check — live status of everything visitors depend on -->
+          <div class="a-form-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <h4 style="margin:0">🩺 Site Health</h4>
+              <button class="btn btn-outline btn-sm" onclick="SetupAdmin.healthCheck()"><i class="fas fa-sync-alt"></i> Re-check</button>
             </div>
+            <div style="display:grid;gap:10px;font-size:.80rem">
+              <div><strong>Connection:</strong> <span id="hc-conn">—</span></div>
+              <div><strong>Security:</strong> <span id="hc-sec">—</span></div>
+              <div><strong>Live updates:</strong> <span id="hc-rt">—</span></div>
+            </div>
+            <p style="font-size:.76rem;color:var(--text-2);margin:14px 0 0">
+              <strong>How changes reach visitors:</strong> content you save here (projects, photos, bio, skills, CV) goes straight to Supabase and appears for every visitor immediately — open pages update by themselves. No redeploy needed.
+              Code changes are different: push to GitHub <code>main</code> and Netlify redeploys automatically within a minute.
+            </p>
           </div>
 
-          <div class="a-form-box">
-            <h4>🔗 Supabase Connection</h4>
+          <details class="a-form-box">
+            <summary style="cursor:pointer;font-weight:600;font-size:.88rem">🔗 Advanced: Supabase connection</summary>
+            <p style="font-size:.76rem;color:var(--text-2);margin:12px 0">The connection is built into the deployed page, so you normally never touch this. Use it only to point the site at a different Supabase project.</p>
             <div class="a-group"><label class="a-label">Supabase Project URL</label><input class="a-inp" id="cfg-url" placeholder="https://xxxxxxxx.supabase.co"></div>
             <div class="a-group"><label class="a-label">API Key (anon / publishable)</label><input class="a-inp" id="cfg-key" placeholder="eyJ... or sb_publishable_..."></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px;margin-bottom:14px">
@@ -863,18 +859,19 @@ textarea.a-inp{min-height:80px;resize:vertical;}
               <button class="btn btn-outline btn-sm" onclick="SetupAdmin.test()"><i class="fas fa-plug"></i> Test Connection</button>
               <span id="conn-result"></span>
             </div>
-            <!-- Download button — the key step that fixes the visibility bug -->
             <div style="border-top:1px solid var(--border);padding-top:14px">
-              <p style="font-size:.78rem;color:var(--text-2);margin-bottom:10px">
-                <strong>After connection shows ✅:</strong> download the configured file and deploy it to Netlify once.
+              <p style="font-size:.76rem;color:var(--text-2);margin-bottom:10px">
+                After changing the connection, download this page with the new details built in, replace <code>index.html</code> in the repo, and push.
               </p>
-              <button id="dl-cfg-btn" class="btn btn-success" style="width:100%;justify-content:center;font-size:.85rem" onclick="SetupAdmin.downloadConfigured()">
+              <button id="dl-cfg-btn" class="btn btn-success btn-sm" style="width:100%;justify-content:center" onclick="SetupAdmin.downloadConfigured()">
                 <i class="fas fa-download"></i> Download Configured File (index.html)
               </button>
             </div>
-          </div>
+          </details>
+
           <hr class="divider">
-          <h4 style="margin-bottom:14px;font-size:.9rem">📋 One-Time Setup — follow in order</h4>
+          <h4 style="margin-bottom:6px;font-size:.9rem">📋 Fresh install — only for a brand-new Supabase project</h4>
+          <p style="font-size:.76rem;color:var(--text-3);margin-bottom:14px">Already done for this site. Kept here as a record and for rebuilding from scratch.</p>
           <div class="setup-step">
             <div class="step-num">1</div>
             <div class="step-body">
@@ -944,6 +941,9 @@ create policy "admin upload" on storage.objects for insert to authenticated with
 create policy "admin update" on storage.objects for update to authenticated using (bucket_id='portfolio-media' and is_admin()) with check (bucket_id='portfolio-media' and is_admin());
 create policy "admin delete" on storage.objects for delete to authenticated using (bucket_id='portfolio-media' and is_admin());
 
+-- Live updates: let open pages subscribe to content changes.
+alter publication supabase_realtime add table projects, about_me, skills, settings;
+
 -- Finally: create your admin user (Authentication → Users → Add user), then allow it:
 insert into admins (user_id) select id from auth.users where email = 'YOUR-ADMIN-EMAIL' on conflict do nothing;</div>
               <button class="copy-code-btn" onclick="SetupAdmin.copySQL()">Copy</button>
@@ -952,16 +952,17 @@ insert into admins (user_id) select id from auth.users where email = 'YOUR-ADMIN
           <div class="setup-step">
             <div class="step-num">3</div>
             <div class="step-body">
-              <h4>Test Connection → see ✅ "Connected! Tables found"</h4>
-              <p>Add your content (projects, photos, bio, skills, CV). Then click <strong>"Download Configured File"</strong> above to get <code>index.html</code> with your credentials baked in.</p>
+              <h4>Create your admin account &amp; lock sign-ups</h4>
+              <p>Supabase → <strong>Authentication → Users → Add user</strong> (tick <em>Auto Confirm</em>). Put that email in the last line of the SQL above before running it.
+              Then <strong>Authentication → Sign In / Providers</strong> → turn off <em>Allow new users to sign up</em>.</p>
             </div>
           </div>
           <div class="setup-step">
             <div class="step-num">4</div>
             <div class="step-body">
-              <h4>Deploy index.html to Netlify — once, then never again</h4>
-              <p><a href="https://netlify.com" target="_blank" rel="noopener" style="color:var(--blue)">netlify.com</a> → drag <code>index.html</code> onto the deploy area → done.
-              From this point, every admin change you make is <strong>instantly visible to all visitors worldwide</strong> — no further deploys needed, ever.</p>
+              <h4>Build in the connection &amp; deploy</h4>
+              <p>Enter the URL &amp; key under <em>Advanced</em> above, <strong>Download Configured File</strong>, commit it as <code>index.html</code>, and push to GitHub — Netlify deploys it automatically.
+              Then log in here and check that <strong>Site Health</strong> is all green.</p>
             </div>
           </div>
         </div>
@@ -1403,6 +1404,7 @@ const Admin = (() => {
     document.getElementById('cfg-url').value = API.url;
     document.getElementById('cfg-key').value = API.key;
     _renderDeployWarning();
+    SetupAdmin.healthCheck();
   }
 
   /* The #1 cause of "my uploads don't show on the live site": the deployed file has no
@@ -1417,7 +1419,7 @@ const Admin = (() => {
     if (!API.isConfigured()) return show('Not connected.</strong> Open the Setup tab to connect Supabase.');
     if (!API.isEmbedded()) return show('Visitors cannot see your content.</strong> '
       + 'This deployed page has no embedded Supabase credentials — only <em>this browser</em> is connected. '
-      + 'Your uploads are saved, but go to <strong>Setup → Download Configured File</strong> and redeploy it to make them public.');
+      + 'Your uploads are saved, but go to <strong>Setup → Advanced → Download Configured File</strong>, commit it and push to make them public.');
 
     /* Ask the database whether this account is an admin — this is what RLS enforces. */
     const isAdmin = await API.checkIsAdmin();
@@ -1714,7 +1716,7 @@ const PhotoAdmin = (() => {
       Realtime.notify('settings');
       UI.toast(API.isEmbedded()
         ? 'Photo updated! ✓ Visible to all visitors now.'
-        : 'Photo saved — but this page has no embedded credentials, so visitors won’t see it until you redeploy (Setup tab).',
+        : 'Photo saved — but this page has no embedded credentials, so visitors won’t see it yet (see Setup → Site Health).',
         API.isEmbedded() ? 'success' : 'error');
     } catch(e) { UI.toast('Upload failed: ' + e.message,'error'); }
   }
@@ -1817,6 +1819,36 @@ const SetupAdmin = (() => {
 
   function _result(html) { const el=document.getElementById('conn-result'); if(el) el.innerHTML=html; }
 
+  /* Site Health panel: checks the three things visitors depend on. */
+  async function healthCheck() {
+    const set = (id, cls, html) => { const el = document.getElementById(id); if (el) el.innerHTML = `<span class="${cls}">${html}</span>`; };
+    const ok = (id, t) => set(id, 'conn-ok', `✅ ${t}`), warn = (id, t) => set(id, 'conn-warn', `⚠️ ${t}`), bad = (id, t) => set(id, 'conn-fail', `❌ ${t}`);
+    ['hc-conn','hc-sec','hc-rt'].forEach(id => set(id, '', '<i class="fas fa-spinner fa-spin"></i> checking…'));
+
+    /* Connection */
+    if (!API.isConfigured()) bad('hc-conn', 'Not connected to Supabase.');
+    else {
+      try {
+        const { ok:reachable, status } = await API.testConnection();
+        if (!reachable)              bad('hc-conn', `Supabase responded with HTTP ${status}.`);
+        else if (!API.isEmbedded())  warn('hc-conn', 'Connected in this browser only — visitors see nothing until the connection is built into the page (Advanced).');
+        else                         ok('hc-conn', 'Built into the page — every visitor loads your content.');
+      } catch (e) { bad('hc-conn', `Cannot reach Supabase (${esc(e.message)}).`); }
+    }
+
+    /* Security */
+    const isAdmin = API.isConfigured() ? await API.checkIsAdmin() : null;
+    if (isAdmin === true)       ok('hc-sec', `Locked — only admins can change content. Signed in as ${esc(API.adminEmail)}.`);
+    else if (isAdmin === false) bad('hc-sec', `${esc(API.adminEmail || 'This account')} is not on the admin allowlist — saves will be rejected.`);
+    else                        bad('hc-sec', 'Database is writable by anyone — run supabase/001_lock_down_writes.sql.');
+
+    /* Live updates */
+    const rt = Realtime.status();
+    if (rt === 'live')             ok('hc-rt', 'On — open pages update automatically when you save.');
+    else if (rt === 'unavailable') warn('hc-rt', 'Off — run supabase/002_enable_realtime.sql. (Visitors still get changes on their next visit or when they return to the tab.)');
+    else                           warn('hc-rt', 'Connecting… press Re-check in a few seconds.');
+  }
+
   function copySQL() {
     navigator.clipboard.writeText(document.getElementById('setup-sql').textContent)
       .then(() => UI.toast('SQL copied! Paste it in Supabase SQL Editor.','success'))
@@ -1877,7 +1909,7 @@ const SetupAdmin = (() => {
     }
   }
 
-  return { save, test, copySQL, downloadConfigured };
+  return { save, test, copySQL, downloadConfigured, healthCheck };
 })();
 
 /* ════════════════════════════════════════════════════════════════
@@ -2233,115 +2265,121 @@ const App = (() => {
  *     Standard browser API. When admin saves in Tab A, Tab B on
  *     the same browser updates in milliseconds.
  *
- *   Layer 2 › Supabase Realtime (cross-device, ~100–300 ms)
- *     WebSocket connection to Supabase using the Phoenix channel
- *     protocol. Admin saves on their phone → visitor's laptop
- *     updates automatically. Auto-reconnects if connection drops.
+ *   Layer 2 › Supabase Realtime Postgres changes (cross-device)
+ *     Visitors subscribe to row changes on the content tables, so the
+ *     database itself announces updates. Only admin writes pass RLS,
+ *     so nobody else can trigger refreshes. Auto-reconnects.
  *
- * Admin modules call Realtime.notify(type) after every save.
- * Visitors\'s pages call App.refreshSection(type) on receipt.
+ *   Fallback › a tab that regains focus after 60 s refetches everything.
+ *
+ * Admin modules call Realtime.notify(type) after every save (Layer 1).
  * ════════════════════════════════════════════════════════════════ */
 const Realtime = (() => {
-  const CHANNEL     = 'portfolio:changes'; // Supabase broadcast channel name
-  const BC_CHANNEL  = 'portfolio_bc';      // BroadcastChannel name (same browser)
-  const HEARTBEAT_MS = 25_000;             // Phoenix protocol requires a heartbeat
+  /* Visitors subscribe to Postgres changes on the content tables. Only real database
+     writes trigger a refresh — and since RLS restricts writes to the admin, nobody
+     else can make visitors' pages reload. (Requires supabase/002_enable_realtime.sql.)
+     Same-browser tabs additionally sync instantly via BroadcastChannel. */
+  const CHANNEL      = 'portfolio-content';
+  const BC_CHANNEL   = 'portfolio_bc';
+  const HEARTBEAT_MS = 25_000;
+  const DEBOUNCE_MS  = 400;      // coalesce bursts (e.g. skills save = delete-all + insert)
+  const STALE_MS     = 60_000;   // fallback: refetch when a tab regains focus after this long
+  const TABLE_TO_SECTION = { projects:'projects', about_me:'about', skills:'skills', settings:'settings' };
 
-  let _ws        = null;
-  let _bc        = null;
-  let _hbTimer   = null;
-  let _ref       = 0;
-  let _joined    = false;
+  let _ws = null, _bc = null, _hbTimer = null, _ref = 0, _retries = 0, _disabled = false;
+  let _status = 'off';   // off | connecting | live | unavailable — shown in Admin → Setup → Site Health
+  let _lastSync = Date.now();
+  const _pending = {};
 
-  /* ── Helpers ── */
-  const _nextRef  = () => String(++_ref);
-  const _wsReady  = () => _ws?.readyState === WebSocket.OPEN;
+  const _nextRef = () => String(++_ref);
+  const _send = (topic, event, payload) => {
+    if (_ws?.readyState === WebSocket.OPEN) _ws.send(JSON.stringify({ topic, event, payload, ref:_nextRef() }));
+  };
 
-  function _wsSend(topic, event, payload) {
-    if (_wsReady()) {
-      _ws.send(JSON.stringify({ topic, event, payload, ref: _nextRef() }));
-    }
+  /* Debounced per-section refresh */
+  function _refresh(section) {
+    clearTimeout(_pending[section]);
+    _pending[section] = setTimeout(() => { _lastSync = Date.now(); App.refreshSection(section); }, DEBOUNCE_MS);
   }
 
-  /* ── Layer 1: BroadcastChannel (same browser, instant) ── */
+  /* ── Same browser: BroadcastChannel ── */
   function _initBroadcastChannel() {
-    if (!('BroadcastChannel' in window)) return; // Safari < 15.4 fallback — Realtime covers it
+    if (!('BroadcastChannel' in window)) return;
     _bc = new BroadcastChannel(BC_CHANNEL);
-    _bc.onmessage = (e) => {
-      const { type } = e.data || {};
-      if (type) App.refreshSection(type);
-    };
+    _bc.onmessage = (e) => { const s = e.data?.type; if (s && Object.values(TABLE_TO_SECTION).includes(s)) _refresh(s); };
   }
 
-  /* ── Layer 2: Supabase Realtime (cross-device) ── */
+  /* ── Cross-device: Supabase Realtime (Postgres changes) ── */
   function _connect() {
-    if (!API.isConfigured()) return;
-
-    /* Build the Phoenix-compatible WebSocket URL */
+    if (!API.isConfigured() || _disabled) return;
     const wsUrl = API.url.replace(/^https?/, 'wss') +
       `/realtime/v1/websocket?apikey=${encodeURIComponent(API.key)}&vsn=1.0.0`;
-
+    _status = 'connecting';
     try { _ws = new WebSocket(wsUrl); }
-    catch (e) { console.warn('[Realtime] WebSocket init failed:', e.message); return; }
+    catch (e) { console.warn('[Realtime] WebSocket init failed:', e.message); _status = 'unavailable'; return; }
 
     _ws.onopen = () => {
-      /* Join the broadcast channel */
-      _wsSend(`realtime:${CHANNEL}`, 'phx_join', {
-        config: { broadcast: { ack: false, self: false }, presence: { key: '' } },
-      });
-
-      /* Phoenix heartbeat — keeps the connection alive */
+      _send(`realtime:${CHANNEL}`, 'phx_join', { config: {
+        broadcast:{ self:false }, presence:{ key:'' }, private:false,
+        postgres_changes: Object.keys(TABLE_TO_SECTION).map(table => ({ event:'*', schema:'public', table })),
+      }});
       clearInterval(_hbTimer);
-      _hbTimer = setInterval(() => {
-        _wsSend('phoenix', 'heartbeat', {});
-      }, HEARTBEAT_MS);
+      _hbTimer = setInterval(() => _send('phoenix', 'heartbeat', {}), HEARTBEAT_MS);
     };
 
     _ws.onmessage = (e) => {
-      try {
-        const msg = JSON.parse(e.data);
-
-        /* Confirm channel join */
-        if (msg.event === 'phx_reply' && msg.payload?.status === 'ok') {
-          _joined = true;
-          return;
-        }
-
-        /* Receive broadcast from admin */
-        if (msg.event === 'broadcast' && msg.payload?.type) {
-          App.refreshSection(msg.payload.type);
-        }
-      } catch (_) { /* malformed frame — ignore */ }
+      let msg; try { msg = JSON.parse(e.data); } catch { return; }
+      if (msg.event === 'phx_reply' && msg.payload?.status === 'ok') { _retries = 0; return; }
+      /* Server confirms the Postgres-changes subscription is active */
+      if (msg.event === 'system' && msg.payload?.status === 'ok' && msg.payload?.extension === 'postgres_changes') { _status = 'live'; return; }
+      if (msg.event === 'system' && msg.payload?.status === 'error') {
+        _status = 'unavailable';
+        /* Tables not enabled for Realtime — retrying won't help. Stop and rely on the focus fallback. */
+        console.warn('[Realtime] Live updates unavailable:', msg.payload.message,
+          '— run supabase/002_enable_realtime.sql in the Supabase SQL Editor.');
+        _disabled = true; _ws.close(); return;
+      }
+      if (msg.event === 'postgres_changes') {
+        const section = TABLE_TO_SECTION[msg.payload?.data?.table];
+        if (section) _refresh(section);
+      }
     };
 
     _ws.onerror = () => _ws?.close();
-
     _ws.onclose = () => {
-      _joined = false;
       clearInterval(_hbTimer);
-      /* Auto-reconnect with exponential back-off (max 30 s) */
-      const delay = Math.min(30_000, 3_000 * (1 + Math.random()));
+      if (_disabled) return;
+      _status = 'connecting';
+      /* Exponential back-off with jitter, capped at 30 s */
+      const delay = Math.min(30_000, 1_000 * 2 ** _retries++) * (0.5 + Math.random() / 2);
       setTimeout(_connect, delay);
     };
   }
 
-  /* ── Public: called by admin modules after every save ── */
-  function notify(type) {
-    /* Layer 1 — broadcast to other tabs in same browser instantly */
-    try { _bc?.postMessage({ type }); } catch (_) {}
-
-    /* Layer 2 — broadcast to all devices via Supabase Realtime */
-    if (_joined) {
-      _wsSend(`realtime:${CHANNEL}`, 'broadcast', { event: 'data_changed', type });
-    }
+  /* Fallback for when the socket was down or Realtime is disabled:
+     refresh everything when a visitor returns to a tab that has been idle a while. */
+  function _initFocusRefresh() {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible' || Date.now() - _lastSync < STALE_MS) return;
+      _lastSync = Date.now();
+      Object.values(TABLE_TO_SECTION).forEach(s => App.refreshSection(s));
+    });
   }
 
-  /* ── Public: initialise both layers ── */
+  /* Called by admin modules after a save. Other tabs in this browser update instantly;
+     other devices are updated by the database change itself (no client-sent signal). */
+  function notify(type) {
+    _lastSync = Date.now();
+    try { _bc?.postMessage({ type }); } catch (_) {}
+  }
+
   function init() {
     _initBroadcastChannel();
+    _initFocusRefresh();
     _connect();
   }
 
-  return { init, notify };
+  return { init, notify, status: () => _status };
 })();
 
 /* ════════════════════════════════════════════════════════════════
