@@ -705,6 +705,7 @@ textarea.a-inp{min-height:80px;resize:vertical;}
 
     <!-- Dashboard -->
     <div id="admin-dashboard" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+      <div id="deploy-warning" role="alert" style="display:none;padding:12px 24px;background:rgba(239,68,68,.12);border-bottom:1px solid rgba(239,68,68,.3);color:var(--red);font-size:.80rem;line-height:1.5"></div>
       <div class="admin-tabs-bar" id="admin-tabs-bar">
         <button class="tab-btn active" data-tab="projects">📁 Projects</button>
         <button class="tab-btn" data-tab="about">👤 About</button>
@@ -1028,6 +1029,9 @@ const API = (() => {
     get url() { return _url; },
     get key() { return _key; },
     isConfigured: () => !!(_url && _key),
+    /* True only when credentials are baked into this file — i.e. ALL visitors can load data.
+       If false but isConfigured() is true, only THIS browser (via localStorage) can see the data. */
+    isEmbedded: () => !!(SUPABASE_URL && SUPABASE_KEY),
 
     setCredentials(u, k) {
       _url = u; _key = k;
@@ -1087,15 +1091,19 @@ const State = (() => {
  * MODULE 4 — RENDERER
  * Pure functions: state-in → DOM-out. No side effects beyond DOM.
  * ════════════════════════════════════════════════════════════════ */
-const Renderer = (() => {
+/* Escape any DB-sourced text before it goes into innerHTML or an attribute.
+   Escapes quotes too, so values are safe inside attr="..." as well as element text. */
+const esc = (str) => String(str ?? '').replace(/[&<>"']/g, c =>
+  ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 
-  /* Sanitise user-supplied text before injecting into innerHTML.
-     Uses the browser's own HTML parser — no library needed. */
-  function sanitize(str) {
-    const el = document.createElement('div');
-    el.textContent = String(str ?? '');
-    return el.innerHTML;
-  }
+/* Only allow http(s) URLs into href/src — blocks javascript: and data: payloads. */
+const safeUrl = (u) => (/^https?:\/\//i.test(String(u ?? '').trim()) ? esc(String(u).trim()) : '');
+
+/* Colours are interpolated into style attributes — accept only #rgb / #rrggbb. */
+const safeColor = (c) => (/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(c || '') ? c : '#3b82f6');
+
+const Renderer = (() => {
+  const sanitize = esc;
 
   /* Photos */
   function _setPhoto(imgId, phId, url) {
@@ -1157,21 +1165,23 @@ const Renderer = (() => {
     const type  = CONFIG.PROJECT_TYPES[p.type] || CONFIG.PROJECT_TYPES.other;
     const sTitle = sanitize(p.title);
     const sDesc  = sanitize(p.description);
-    const thumb = p.image_url
-      ? `<img src="${sanitize(p.image_url)}" alt="${sTitle}" loading="lazy">`
+    const id    = Number(p.id);
+    const img   = safeUrl(p.image_url);
+    const thumb = img
+      ? `<img src="${img}" alt="${sTitle}" loading="lazy">`
       : `<div class="project-thumb-icon">${type.icon}</div>`;
-    const gBtn  = p.github_url ? `<button class="overlay-btn overlay-github" onclick="ProjectModal.open(${p.id},event)"><i class="fab fa-github"></i> Code</button>` : '';
-    const lBtn  = p.live_url   ? `<button class="overlay-btn overlay-live"   onclick="ProjectModal.open(${p.id},event)"><i class="fas fa-external-link-alt"></i> Live</button>` : '';
+    const gBtn  = p.github_url ? `<button class="overlay-btn overlay-github" onclick="ProjectModal.open(${id},event)"><i class="fab fa-github"></i> Code</button>` : '';
+    const lBtn  = p.live_url   ? `<button class="overlay-btn overlay-live"   onclick="ProjectModal.open(${id},event)"><i class="fas fa-external-link-alt"></i> Live</button>` : '';
     const dfBtn = (!gBtn && !lBtn) ? `<button class="overlay-btn overlay-github"><i class="fas fa-info-circle"></i> Details</button>` : '';
     return `
-      <article class="project-card" onclick="ProjectModal.open(${p.id})" tabindex="0" role="button" aria-label="View ${sTitle}">
-        <div class="project-thumb" style="background:${sanitize(p.color)}14">${thumb}
+      <article class="project-card" onclick="ProjectModal.open(${id})" tabindex="0" role="button" aria-label="View ${sTitle}">
+        <div class="project-thumb" style="background:${safeColor(p.color)}14">${thumb}
           <div class="project-overlay">${gBtn}${lBtn}${dfBtn}</div>
         </div>
         <div class="project-body">
           <h3>${sTitle}</h3><p>${sDesc}</p>
           <div class="project-meta">
-            <span class="project-year">${p.year}</span>
+            <span class="project-year">${esc(p.year)}</span>
             <span class="project-type">${type.label}</span>
           </div>
         </div>
@@ -1181,18 +1191,21 @@ const Renderer = (() => {
   /* About */
   function renderAbout(about) {
     const el = document.getElementById('about-bio');
-    if (el) el.innerHTML = `<p>${about.bio1}</p>${about.bio2 ? `<p>${about.bio2}</p>` : ''}`;
+    if (el) el.innerHTML = `<p>${esc(about.bio1)}</p>${about.bio2 ? `<p>${esc(about.bio2)}</p>` : ''}`;
   }
 
   /* Skills */
   function renderSkills(skills) {
     const el = document.getElementById('skills-list');
     if (!el) return;
-    el.innerHTML = skills.map(s => `
+    el.innerHTML = skills.map(s => {
+      const pct = Math.min(100, Math.max(0, parseInt(s.pct, 10) || 0));
+      return `
       <div class="skill-item">
-        <div class="skill-row"><span class="skill-name">${s.name}</span><span class="skill-pct">${s.pct}%</span></div>
-        <div class="skill-track"><div class="skill-fill" data-pct="${s.pct}"></div></div>
-      </div>`).join('');
+        <div class="skill-row"><span class="skill-name">${esc(s.name)}</span><span class="skill-pct">${pct}%</span></div>
+        <div class="skill-track"><div class="skill-fill" data-pct="${pct}"></div></div>
+      </div>`;
+    }).join('');
     requestAnimationFrame(animateVisibleSkills);
   }
 
@@ -1227,18 +1240,22 @@ const ProjectModal = (() => {
     document.getElementById('modal-title').textContent = p.title;
     document.getElementById('modal-desc').textContent  = p.description;
 
-    const prev = document.getElementById('modal-preview');
-    if (p.live_url && p.type === 'website') {
-      prev.innerHTML = `<iframe src="${p.live_url}" title="${p.title}" sandbox="allow-scripts allow-same-origin"></iframe>`;
-    } else if (p.image_url) {
-      prev.innerHTML = `<img src="${p.image_url}" alt="${p.title}" style="object-fit:cover">`;
+    const prev   = document.getElementById('modal-preview');
+    const live   = safeUrl(p.live_url);
+    const github = safeUrl(p.github_url);
+    const img    = safeUrl(p.image_url);
+    const title  = esc(p.title);
+    if (live && p.type === 'website') {
+      prev.innerHTML = `<iframe src="${live}" title="${title}" sandbox="allow-scripts allow-same-origin"></iframe>`;
+    } else if (img) {
+      prev.innerHTML = `<img src="${img}" alt="${title}" style="object-fit:cover">`;
     } else {
       prev.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;opacity:.25;gap:10px"><span style="font-size:4rem">${type.icon}</span><p>No preview available</p></div>`;
     }
 
     const acts = [
-      p.github_url && `<a href="${p.github_url}" target="_blank" rel="noopener" class="btn btn-primary btn-sm"><i class="fab fa-github"></i> Source Code</a>`,
-      p.live_url   && `<a href="${p.live_url}"   target="_blank" rel="noopener" class="btn btn-outline btn-sm"><i class="fas fa-external-link-alt"></i> View Live</a>`,
+      github && `<a href="${github}" target="_blank" rel="noopener" class="btn btn-primary btn-sm"><i class="fab fa-github"></i> Source Code</a>`,
+      live   && `<a href="${live}"   target="_blank" rel="noopener" class="btn btn-outline btn-sm"><i class="fas fa-external-link-alt"></i> View Live</a>`,
     ].filter(Boolean).join('');
     document.getElementById('modal-actions').innerHTML = acts || `<span style="color:var(--text-3);font-size:.85rem">No links added for this project.</span>`;
 
@@ -1315,6 +1332,22 @@ const Admin = (() => {
     CVAdmin.renderStatus();
     document.getElementById('cfg-url').value = API.url;
     document.getElementById('cfg-key').value = API.key;
+    _renderDeployWarning();
+  }
+
+  /* The #1 cause of "my uploads don't show on the live site": the deployed file has no
+     embedded credentials, so the admin's browser loads data from localStorage while
+     every visitor gets an empty page. Make that state impossible to miss. */
+  function _renderDeployWarning() {
+    const el = document.getElementById('deploy-warning');
+    if (!el) return;
+    if (API.isEmbedded()) { el.style.display = 'none'; return; }
+    el.innerHTML = API.isConfigured()
+      ? '<strong><i class="fas fa-exclamation-triangle"></i> Visitors cannot see your content.</strong> '
+        + 'This deployed page has no embedded Supabase credentials — only <em>this browser</em> is connected. '
+        + 'Your uploads are saved, but go to <strong>Setup → Download Configured File</strong> and redeploy it to make them public.'
+      : '<strong><i class="fas fa-exclamation-triangle"></i> Not connected.</strong> Open the Setup tab to connect Supabase.';
+    el.style.display = 'block';
   }
 
   function _showDashboard() {
@@ -1418,13 +1451,15 @@ const ProjectAdmin = (() => {
     if (!projects.length) { el.innerHTML = '<p style="color:var(--text-3);text-align:center;padding:20px">No projects yet.</p>'; return; }
     el.innerHTML = projects.map(p => {
       const t = CONFIG.PROJECT_TYPES[p.type] || CONFIG.PROJECT_TYPES.other;
+      const id  = Number(p.id);
+      const img = safeUrl(p.image_url);
       return `<div class="a-card">
-        <div class="a-thumb" style="background:${p.color}20">${p.image_url ? `<img src="${p.image_url}" alt="">` : t.icon}</div>
+        <div class="a-thumb" style="background:${safeColor(p.color)}20">${img ? `<img src="${img}" alt="">` : t.icon}</div>
         <div class="a-card-info">
-          <h4>${p.title}</h4><small>${p.year} · ${t.label}</small>
+          <h4>${esc(p.title)}</h4><small>${esc(p.year)} · ${t.label}</small>
           <div class="a-card-actions">
-            <button class="btn btn-sm btn-outline" onclick="ProjectAdmin.edit(${p.id})"><i class="fas fa-edit"></i> Edit</button>
-            <button class="btn btn-sm btn-danger"  onclick="ProjectAdmin.delete(${p.id})"><i class="fas fa-trash"></i> Delete</button>
+            <button class="btn btn-sm btn-outline" onclick="ProjectAdmin.edit(${id})"><i class="fas fa-edit"></i> Edit</button>
+            <button class="btn btn-sm btn-danger"  onclick="ProjectAdmin.delete(${id})"><i class="fas fa-trash"></i> Delete</button>
           </div>
         </div></div>`;
     }).join('');
@@ -1532,8 +1567,8 @@ const SkillsAdmin = (() => {
   function renderList() {
     document.getElementById('skills-admin-list').innerHTML = State.get('skills').map((s,i) => `
       <div class="skill-admin-row">
-        <input class="a-inp skill-name-inp" value="${s.name}" placeholder="Skill name">
-        <input class="a-inp skill-pct-inp" type="number" value="${s.pct}" min="0" max="100">
+        <input class="a-inp skill-name-inp" value="${esc(s.name)}" placeholder="Skill name">
+        <input class="a-inp skill-pct-inp" type="number" value="${esc(s.pct)}" min="0" max="100">
         <button class="skill-del-btn" onclick="SkillsAdmin.removeRow(${i})" aria-label="Remove"><i class="fas fa-times"></i></button>
       </div>`).join('');
   }
@@ -1571,7 +1606,8 @@ const PhotoAdmin = (() => {
   function _updateSlot(prevId, delId, url, circle) {
     const prev = document.getElementById(prevId);
     const del  = document.getElementById(delId);
-    prev.innerHTML = url ? `<img src="${url}" alt="">` : (circle ? 'AS' : '🧑‍💻');
+    const src = safeUrl(url);
+    prev.innerHTML = src ? `<img src="${src}" alt="">` : (circle ? 'AS' : '🧑‍💻');
     if (del) del.style.display = url ? '' : 'none';
   }
   async function upload(input, key, prevId, delId) {
@@ -1587,7 +1623,10 @@ const PhotoAdmin = (() => {
       Renderer.renderAllPhotos(settings);
       _updateSlot(prevId, delId, url, key==='nav_photo');
       Realtime.notify('settings');
-      UI.toast('Photo updated! ✓ Visible to all visitors now.','success');
+      UI.toast(API.isEmbedded()
+        ? 'Photo updated! ✓ Visible to all visitors now.'
+        : 'Photo saved — but this page has no embedded credentials, so visitors won’t see it until you redeploy (Setup tab).',
+        API.isEmbedded() ? 'success' : 'error');
     } catch(e) { UI.toast('Upload failed: ' + e.message,'error'); }
   }
   async function remove(key, prevId, delId) {
@@ -1613,8 +1652,8 @@ const CVAdmin = (() => {
     const el   = document.getElementById('cv-status');
     if (!el) return;
     el.innerHTML = url
-      ? `<i class="fas fa-check-circle" style="color:var(--green)"></i> Uploaded: <strong>${name||'CV'}</strong>
-         &nbsp;—&nbsp; <a href="${url}" target="_blank" rel="noopener" style="color:var(--blue)">Preview</a>
+      ? `<i class="fas fa-check-circle" style="color:var(--green)"></i> Uploaded: <strong>${esc(name||'CV')}</strong>
+         &nbsp;—&nbsp; <a href="${safeUrl(url)}" target="_blank" rel="noopener" style="color:var(--blue)">Preview</a>
          &nbsp;·&nbsp; <button onclick="CVAdmin.remove()" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:.83rem">Remove</button>`
       : 'No CV uploaded yet.';
   }
@@ -1636,11 +1675,13 @@ const CVAdmin = (() => {
   }
   async function remove() {
     if (!confirm('Remove CV?')) return;
-    await API.upsert('settings', { key:'cv_url', value:null });
-    State.set({ settings:{ ...State.get('settings'), cv_url:null } });
-    renderStatus();
-    Realtime.notify('settings');
-    UI.toast('CV removed.');
+    try {
+      await API.upsert('settings', [{ key:'cv_url', value:null }, { key:'cv_name', value:null }]);
+      State.set({ settings:{ ...State.get('settings'), cv_url:null, cv_name:null } });
+      renderStatus();
+      Realtime.notify('settings');
+      UI.toast('CV removed.');
+    } catch(e) { UI.toast('Remove failed: ' + e.message,'error'); }
   }
   return { upload, remove, renderStatus };
 })();
@@ -2005,6 +2046,10 @@ const App = (() => {
   }
 
   async function loadData() {
+    if (API.isConfigured() && !API.isEmbedded()) {
+      console.warn('[App] Using credentials from localStorage — this page has NO embedded Supabase credentials. '
+        + 'Other visitors will see an empty portfolio. Use Admin → Setup → Download Configured File and redeploy.');
+    }
     if (!API.isConfigured()) {
       /* Not configured yet — show defaults with a subtle hint */
       Renderer.renderProjects([], 'all');
@@ -2017,31 +2062,31 @@ const App = (() => {
 
     _showLoadingState();
 
-    try {
-      const [projects, aboutRows, skills, settingsRows] = await Promise.all([
-        API.select('projects','select=*&order=year.desc,id.desc'),
-        API.select('about_me','select=*&limit=1'),
-        API.select('skills',  'select=*&order=sort_order.asc,id.asc'),
-        API.select('settings','select=*'),
-      ]);
-      const settings = Object.fromEntries((settingsRows||[]).map(r => [r.key, r.value]));
-      const about    = aboutRows?.[0] || CONFIG.DEFAULT_ABOUT;
-      const skillSet = skills?.length ? skills : CONFIG.DEFAULT_SKILLS;
-      State.set({ projects:projects||[], about, skills:skillSet, settings });
-      Renderer.renderProjects(projects||[], 'all');
-      Renderer.renderYearFilters(projects||[], 'all');
-      Renderer.renderAbout(about);
-      Renderer.renderSkills(skillSet);
-      Renderer.renderAllPhotos(settings);
-    } catch(e) {
-      console.error('[App.loadData]', e);
-      UI.toast('Could not load portfolio data — check Admin → Setup.','error');
-      Renderer.renderProjects([], 'all');
-      Renderer.renderYearFilters([], 'all');
-      Renderer.renderAbout(CONFIG.DEFAULT_ABOUT);
-      Renderer.renderSkills(CONFIG.DEFAULT_SKILLS);
-      Renderer.renderAllPhotos({});
-    }
+    /* allSettled: one failing table must not blank out the sections that did load. */
+    const results = await Promise.allSettled([
+      API.select('projects','select=*&order=year.desc,id.desc'),
+      API.select('about_me','select=*&limit=1'),
+      API.select('skills',  'select=*&order=sort_order.asc,id.asc'),
+      API.select('settings','select=*'),
+    ]);
+    const TABLES = ['projects','about_me','skills','settings'];
+    const failed = [];
+    results.forEach((r, i) => { if (r.status === 'rejected') { failed.push(TABLES[i]); console.error(`[App.loadData] ${TABLES[i]}:`, r.reason); } });
+    const val = (i) => results[i].status === 'fulfilled' ? results[i].value : null;
+
+    const projects = val(0) || [];
+    const about    = val(1)?.[0] || CONFIG.DEFAULT_ABOUT;
+    const skills   = val(2);
+    const skillSet = skills?.length ? skills : CONFIG.DEFAULT_SKILLS;
+    const settings = Object.fromEntries((val(3) || []).map(r => [r.key, r.value]));
+
+    State.set({ projects, about, skills:skillSet, settings });
+    Renderer.renderProjects(projects, 'all');
+    Renderer.renderYearFilters(projects, 'all');
+    Renderer.renderAbout(about);
+    Renderer.renderSkills(skillSet);
+    Renderer.renderAllPhotos(settings);
+    if (failed.length) UI.toast(`Some content could not load (${failed.join(', ')}).`, 'error');
   }
 
   /* Re-fetch and re-render a single section without touching the rest.
