@@ -693,11 +693,12 @@ textarea.a-inp{min-height:80px;resize:vertical;}
     <div id="admin-login-screen" class="admin-body">
       <div class="admin-login-wrap">
         <h3>🔐 Admin Login</h3>
-        <p>Enter your password to manage your portfolio</p>
-        <div class="login-error" id="login-error" style="display:none">Incorrect password. Try again.</div>
+        <p>Sign in with your Supabase admin account to manage your portfolio</p>
+        <div class="login-error" id="login-error" style="display:none">Incorrect email or password.</div>
         <div class="admin-login-form">
-          <input class="a-inp" type="password" id="admin-pass" placeholder="••••••••" style="text-align:center;letter-spacing:4px;margin-bottom:12px">
-          <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="Admin.login()"><i class="fas fa-unlock-alt"></i> Login</button>
+          <input class="a-inp" type="email" id="admin-email" placeholder="admin email" autocomplete="username" style="text-align:center">
+          <input class="a-inp" type="password" id="admin-pass" placeholder="••••••••" autocomplete="current-password" style="text-align:center;letter-spacing:4px;margin-bottom:12px">
+          <button class="btn btn-primary" id="admin-login-btn" style="width:100%;justify-content:center" onclick="Admin.login()"><i class="fas fa-unlock-alt"></i> Login</button>
         </div>
         <p style="margin-top:16px;font-size:.72rem;color:var(--text-3)">Contact the site owner for access.</p>
       </div>
@@ -910,27 +911,41 @@ insert into about_me (id,bio1,bio2) values (1,
   'Exploring where I fit best in tech — ML, full-stack, or something I haven''t tried yet.'
 ) on conflict (id) do nothing;
 
+-- Admin allowlist: only users listed here may write. RLS on, no policies = hidden from the API.
+create table if not exists admins (user_id uuid primary key references auth.users(id) on delete cascade);
+alter table admins enable row level security;
+
+create or replace function is_admin() returns boolean
+language sql stable security definer set search_path = public
+as $$ select exists (select 1 from public.admins where user_id = auth.uid()) $$;
+revoke all on function is_admin() from public;
+grant execute on function is_admin() to anon, authenticated;
+
 alter table projects  enable row level security;
 alter table about_me  enable row level security;
 alter table skills    enable row level security;
 alter table settings  enable row level security;
 
+-- Everyone can read; only admins can write.
 create policy "public read" on projects  for select using (true);
-create policy "anon write"  on projects  for all    using (true) with check (true);
+create policy "admin write" on projects  for all to authenticated using (is_admin()) with check (is_admin());
 create policy "public read" on about_me  for select using (true);
-create policy "anon write"  on about_me  for all    using (true) with check (true);
+create policy "admin write" on about_me  for all to authenticated using (is_admin()) with check (is_admin());
 create policy "public read" on skills    for select using (true);
-create policy "anon write"  on skills    for all    using (true) with check (true);
+create policy "admin write" on skills    for all to authenticated using (is_admin()) with check (is_admin());
 create policy "public read" on settings  for select using (true);
-create policy "anon write"  on settings  for all    using (true) with check (true);
+create policy "admin write" on settings  for all to authenticated using (is_admin()) with check (is_admin());
 
 insert into storage.buckets (id,name,public)
 values ('portfolio-media','portfolio-media',true) on conflict do nothing;
 
 create policy "public read"  on storage.objects for select using (bucket_id='portfolio-media');
-create policy "anon upload"  on storage.objects for insert with check (bucket_id='portfolio-media');
-create policy "anon update"  on storage.objects for update using (bucket_id='portfolio-media');
-create policy "anon delete"  on storage.objects for delete using (bucket_id='portfolio-media');</div>
+create policy "admin upload" on storage.objects for insert to authenticated with check (bucket_id='portfolio-media' and is_admin());
+create policy "admin update" on storage.objects for update to authenticated using (bucket_id='portfolio-media' and is_admin()) with check (bucket_id='portfolio-media' and is_admin());
+create policy "admin delete" on storage.objects for delete to authenticated using (bucket_id='portfolio-media' and is_admin());
+
+-- Finally: create your admin user (Authentication → Users → Add user), then allow it:
+insert into admins (user_id) select id from auth.users where email = 'YOUR-ADMIN-EMAIL' on conflict do nothing;</div>
               <button class="copy-code-btn" onclick="SetupAdmin.copySQL()">Copy</button>
             </div>
           </div>
@@ -963,8 +978,8 @@ create policy "anon delete"  on storage.objects for delete using (bucket_id='por
  * All constants in one place. Edit here, nowhere else.
  * ════════════════════════════════════════════════════════════════ */
 const CONFIG = {
-  /* SHA-256 of the admin password — never store plain text in source */
-  ADMIN_PASSWORD_HASH : 'bb0e71c59b5bddf28c6881c58a38d3dc5a25b2df25b96d3b5f99e5da5f52d041',
+  /* Admin auth is handled by Supabase Auth + database RLS (see Setup tab SQL).
+     No password or password hash is stored in this file. */
   STORAGE_BUCKET : 'portfolio-media',
   FORMSUBMIT_URL : 'https://formsubmit.co/ajax/arnoldshereni@gmail.com',
   DEFAULT_ABOUT: {
@@ -1006,17 +1021,56 @@ const API = (() => {
   let _url = SUPABASE_URL || localStorage.getItem('sb_url') || '';
   let _key = SUPABASE_KEY || localStorage.getItem('sb_key') || '';
 
-  /* Build auth headers.
-     Legacy JWT keys (eyJ…) need Authorization: Bearer.
-     New publishable keys (sb_…) must NOT be used as Bearer tokens. */
+  /* ── Admin session (Supabase Auth) ──
+     Writes are only allowed by the database for a signed-in admin (RLS + is_admin()).
+     The session lives in sessionStorage, so it ends when the tab closes. */
+  const SESSION_KEY = 'sb_admin_session';
+  let _session = (() => { try { return JSON.parse(sessionStorage.getItem(SESSION_KEY)) || null; } catch { return null; } })();
+
+  const _saveSession = (s) => {
+    _session = s ? { access_token:s.access_token, refresh_token:s.refresh_token,
+                     expires_at: s.expires_at || (Math.floor(Date.now()/1000) + (s.expires_in || 3600)),
+                     email: s.user?.email || s.email || '' } : null;
+    if (_session) sessionStorage.setItem(SESSION_KEY, JSON.stringify(_session));
+    else          sessionStorage.removeItem(SESSION_KEY);
+  };
+
+  const _authFetch = async (path, body, extraHeaders = {}) => {
+    const res = await fetch(`${_url}/auth/v1${path}`, {
+      method:'POST', headers:{ 'apikey':_key, 'Content-Type':'application/json', ...extraHeaders }, body:JSON.stringify(body || {}),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) throw Object.assign(new Error(json.error_description || json.msg || json.message || `HTTP ${res.status}`), { status:res.status });
+    return json;
+  };
+
+  /* Refresh the access token shortly before it expires (tokens last ~1 hour). */
+  let _refreshing = null;
+  async function _ensureFreshSession() {
+    if (!_session) return;
+    if (_session.expires_at - 60 > Date.now()/1000) return;
+    _refreshing ??= _authFetch('/token?grant_type=refresh_token', { refresh_token:_session.refresh_token })
+      .then(_saveSession)
+      .catch(() => _saveSession(null))      // refresh token revoked/expired → force re-login
+      .finally(() => { _refreshing = null; });
+    await _refreshing;
+  }
+
+  /* Bearer token: the admin's JWT when signed in; otherwise a legacy anon JWT key.
+     New publishable keys (sb_…) are not JWTs and are sent only as `apikey`. */
+  const _bearer = () => _session?.access_token || (_key.startsWith('eyJ') ? _key : null);
+
+  /* Build auth headers. */
   const _headers = (extra = {}) => {
     const h = { 'apikey':_key, 'Content-Type':'application/json', 'Accept':'application/json', 'Prefer':'return=representation', ...extra };
-    if (_key.startsWith('eyJ')) h['Authorization'] = `Bearer ${_key}`;
+    const b = _bearer();
+    if (b) h['Authorization'] = `Bearer ${b}`;
     return h;
   };
 
-  const _rest = async (path, opts = {}) => {
-    const res = await fetch(`${_url}/rest/v1${path}`, { headers:_headers(), ...opts });
+  const _rest = async (path, opts = {}, extraHeaders = {}) => {
+    await _ensureFreshSession();
+    const res = await fetch(`${_url}/rest/v1${path}`, { ...opts, headers:_headers(extraHeaders) });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw Object.assign(new Error(err.message || `HTTP ${res.status}`), { status:res.status });
@@ -1043,17 +1097,38 @@ const API = (() => {
     select : (t, qs='')   => _rest(`/${t}?${qs}`),
     insert : (t, data)    => _rest(`/${t}`, { method:'POST', body:JSON.stringify(data) }),
     update : (t, f, data) => _rest(`/${t}?${f}`, { method:'PATCH', body:JSON.stringify(data) }),
-    upsert : (t, data)    => _rest(`/${t}`, { method:'POST', headers:_headers({ Prefer:'resolution=merge-duplicates,return=representation' }), body:JSON.stringify(data) }),
+    upsert : (t, data)    => _rest(`/${t}`, { method:'POST', body:JSON.stringify(data) }, { Prefer:'resolution=merge-duplicates,return=representation' }),
     remove : (t, f)       => _rest(`/${t}?${f}`, { method:'DELETE' }),
+
+    /* Auth */
+    hasSession : () => !!_session,
+    get adminEmail() { return _session?.email || ''; },
+    async signIn(email, password) {
+      _saveSession(await _authFetch('/token?grant_type=password', { email, password }));
+    },
+    async signOut() {
+      const token = _session?.access_token;
+      _saveSession(null);
+      if (token) await _authFetch('/logout', {}, { 'Authorization':`Bearer ${token}` }).catch(() => {});
+    },
+    /* Asks the database whether the signed-in user is on the admin allowlist.
+       Returns null if the is_admin() function doesn't exist yet (security SQL not run). */
+    async checkIsAdmin() {
+      try { return (await _rest('/rpc/is_admin', { method:'POST', body:'{}' })) === true; }
+      catch (e) { return e.status === 404 ? null : false; }
+    },
 
     /* Storage */
     async uploadFile(path, file) {
-      const res = await fetch(`${_url}/storage/v1/object/${CONFIG.STORAGE_BUCKET}/${path}`, {
-        method:'POST',
-        headers:{ 'apikey':_key, 'Authorization':`Bearer ${_key}`, 'Content-Type':file.type, 'x-upsert':'true' },
-        body:file,
-      });
-      if (!res.ok) throw new Error(`Upload failed (${res.status})`);
+      await _ensureFreshSession();
+      const h = { 'apikey':_key, 'Content-Type':file.type || 'application/octet-stream', 'x-upsert':'true' };
+      /* Storage needs a Bearer; fall back to the key itself (accepted for the anon role). */
+      h['Authorization'] = `Bearer ${_bearer() || _key}`;
+      const res = await fetch(`${_url}/storage/v1/object/${CONFIG.STORAGE_BUCKET}/${path}`, { method:'POST', headers:h, body:file });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(`Upload failed (${res.status}${err.message ? ': ' + err.message : ''})`);
+      }
       return `${_url}/storage/v1/object/public/${CONFIG.STORAGE_BUCKET}/${path}?t=${Date.now()}`;
     },
 
@@ -1279,23 +1354,18 @@ const ProjectModal = (() => {
 
 /* ── Core admin shell ── */
 const Admin = (() => {
-  /* ── Session: sessionStorage clears when the tab is closed ── */
-  const SESSION_KEY  = 'as_admin_ok';
+  /* ── Session: a Supabase Auth session (see API). The real gate is the database:
+     RLS only accepts writes from users on the admin allowlist. The UI lockout below is
+     just a courtesy throttle — Supabase also rate-limits sign-in attempts server-side. ── */
   const ATTEMPTS_KEY = 'as_admin_attempts';
   const LOCKOUT_KEY  = 'as_admin_lockout';
   const MAX_ATTEMPTS = 5;
   const LOCKOUT_MS   = 30_000; // 30 seconds
 
-  const _isLoggedIn   = () => sessionStorage.getItem(SESSION_KEY) === '1';
+  const _isLoggedIn   = () => API.hasSession();
   const _getAttempts  = () => parseInt(sessionStorage.getItem(ATTEMPTS_KEY) || '0', 10);
   const _getLockout   = () => parseInt(sessionStorage.getItem(LOCKOUT_KEY)  || '0', 10);
   const _isLocked     = () => Date.now() < _getLockout();
-
-  /* ── Hash a string with SHA-256 (Web Crypto, built into every browser) ── */
-  async function _sha256(str) {
-    const buf  = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
-  }
 
   /* ── Tab switching ── */
   function _initTabs() {
@@ -1338,16 +1408,23 @@ const Admin = (() => {
   /* The #1 cause of "my uploads don't show on the live site": the deployed file has no
      embedded credentials, so the admin's browser loads data from localStorage while
      every visitor gets an empty page. Make that state impossible to miss. */
-  function _renderDeployWarning() {
+  async function _renderDeployWarning() {
     const el = document.getElementById('deploy-warning');
     if (!el) return;
-    if (API.isEmbedded()) { el.style.display = 'none'; return; }
-    el.innerHTML = API.isConfigured()
-      ? '<strong><i class="fas fa-exclamation-triangle"></i> Visitors cannot see your content.</strong> '
-        + 'This deployed page has no embedded Supabase credentials — only <em>this browser</em> is connected. '
-        + 'Your uploads are saved, but go to <strong>Setup → Download Configured File</strong> and redeploy it to make them public.'
-      : '<strong><i class="fas fa-exclamation-triangle"></i> Not connected.</strong> Open the Setup tab to connect Supabase.';
-    el.style.display = 'block';
+    const show = (html) => { el.innerHTML = '<strong><i class="fas fa-exclamation-triangle"></i> ' + html; el.style.display = 'block'; };
+    el.style.display = 'none';
+
+    if (!API.isConfigured()) return show('Not connected.</strong> Open the Setup tab to connect Supabase.');
+    if (!API.isEmbedded()) return show('Visitors cannot see your content.</strong> '
+      + 'This deployed page has no embedded Supabase credentials — only <em>this browser</em> is connected. '
+      + 'Your uploads are saved, but go to <strong>Setup → Download Configured File</strong> and redeploy it to make them public.');
+
+    /* Ask the database whether this account is an admin — this is what RLS enforces. */
+    const isAdmin = await API.checkIsAdmin();
+    if (isAdmin === null) return show('Your database is still writable by anyone.</strong> '
+      + 'Run the security SQL in <strong>Setup → Step 2</strong> to lock writes to your admin account.');
+    if (isAdmin === false) return show(`${esc(API.adminEmail)} is not on the admin allowlist.</strong> `
+      + 'Your changes will be rejected. Add this account in Setup → Step 2 (the <code>insert into admins</code> line).');
   }
 
   function _showDashboard() {
@@ -1373,7 +1450,7 @@ const Admin = (() => {
       _showDashboard(); _loadDashboard();
     } else {
       _showLogin();
-      setTimeout(() => document.getElementById('admin-pass').focus(), 80);
+      setTimeout(() => document.getElementById('admin-email').focus(), 80);
     }
   }
 
@@ -1390,13 +1467,22 @@ const Admin = (() => {
       return;
     }
 
-    const input    = document.getElementById('admin-pass');
-    const password = input.value;
-    input.value    = '';
+    if (!API.isConfigured()) { _showLogin('Supabase is not configured for this page.'); return; }
 
-    /* Hash the typed password and compare to stored hash */
-    const hash = await _sha256(password);
-    if (hash !== CONFIG.ADMIN_PASSWORD_HASH) {
+    const emailEl  = document.getElementById('admin-email');
+    const input    = document.getElementById('admin-pass');
+    const email    = emailEl.value.trim();
+    const password = input.value;
+    if (!email || !password) { _showLogin('Enter your email and password.'); return; }
+
+    const btn = document.getElementById('admin-login-btn');
+    btn.disabled = true;
+    try {
+      await API.signIn(email, password);
+    } catch (e) {
+      input.value = '';
+      /* 400 = bad credentials / unconfirmed email; anything else is a network/server problem */
+      if (e.status !== 400) { _showLogin(`Sign-in failed: ${e.message}`); return; }
       const attempts = _getAttempts() + 1;
       sessionStorage.setItem(ATTEMPTS_KEY, attempts);
       if (attempts >= MAX_ATTEMPTS) {
@@ -1404,21 +1490,23 @@ const Admin = (() => {
         sessionStorage.removeItem(ATTEMPTS_KEY);
         _showLogin(`Too many incorrect attempts. Locked for 30 seconds.`);
       } else {
-        _showLogin(`Incorrect password. ${MAX_ATTEMPTS - attempts} attempt${MAX_ATTEMPTS - attempts === 1 ? '' : 's'} remaining.`);
+        _showLogin(`${e.message}. ${MAX_ATTEMPTS - attempts} attempt${MAX_ATTEMPTS - attempts === 1 ? '' : 's'} remaining.`);
       }
       return;
+    } finally {
+      btn.disabled = false;
     }
 
     /* Success */
-    sessionStorage.setItem(SESSION_KEY, '1');
+    input.value = '';
     sessionStorage.removeItem(ATTEMPTS_KEY);
     document.getElementById('login-error').style.display = 'none';
     _showDashboard();
     _loadDashboard();
   }
 
-  function logout() {
-    sessionStorage.removeItem(SESSION_KEY);
+  async function logout() {
+    await API.signOut();
     _showLogin('You have been logged out.');
     document.getElementById('admin-pass').value = '';
   }
@@ -1426,7 +1514,8 @@ const Admin = (() => {
   document.addEventListener('DOMContentLoaded', () => {
     _initTabs();
     _initFocusTrap();
-    document.getElementById('admin-pass').addEventListener('keydown', e => { if (e.key === 'Enter') Admin.login(); });
+    ['admin-email','admin-pass'].forEach(id =>
+      document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') Admin.login(); }));
     /* Escape key closes whichever overlay is open */
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape') return;
